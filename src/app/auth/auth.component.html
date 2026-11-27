@@ -1,0 +1,76 @@
+<main class="auth-page">
+  <div class="auth-visual">
+    <a routerLink="/" class="brand brand--light">
+      <span class="brand-mark"><span></span><span></span></span>
+      <span>driveo<span class="brand-dot">.</span></span>
+    </a>
+    <div class="visual-copy">
+      <p class="eyebrow"><span></span> La route vous appartient</p>
+      <h1>Chaque départ<br /><em>compte une histoire.</em></h1>
+      <p>Retrouvez vos réservations, vos véhicules favoris et toutes vos prochaines escapades au même endroit.</p>
+    </div>
+    <div class="visual-footer">
+      <span>© 2025 Driveo</span>
+      <span>Made for the road <b>✦</b></span>
+    </div>
+  </div>
+
+  <div class="auth-panel">
+    <a routerLink="/" class="mobile-brand brand">
+      <span class="brand-mark"><span></span><span></span></span>
+      <span>driveo<span class="brand-dot">.</span></span>
+    </a>
+
+    <div class="auth-content">
+      <a routerLink="/" class="back-link">← Retour à l'accueil</a>
+      <p class="form-kicker">{{ isRegister ? 'Bienvenue chez Driveo' : 'Heureux de vous revoir' }}</p>
+      <h2>{{ isRegister ? 'Créez votre compte.' : 'Connectez-vous.' }}</h2>
+      <p class="form-intro">
+        {{ isRegister
+          ? (accountType === 'AGENCY'
+              ? 'Créez votre espace agence et publiez votre flotte.'
+              : 'Créez votre espace et préparez votre prochaine aventure.')
+          : 'Accédez à votre espace personnel pour continuer votre voyage.' }}
+      </p>
+
+      <form (ngSubmit)="submit()" #authForm="ngForm">
+        <label *ngIf="isRegister">
+          <span>Nom complet</span>
+          <input type="text" name="name" placeholder="Ex. Wassel Aguech" [(ngModel)]="fullName" required minlength="2" />
+        </label>
+
+        <label *ngIf="isRegister">
+          <span>Type de compte</span>
+          <select name="accountType" [(ngModel)]="accountType">
+            <option value="CLIENT">Client</option>
+            <option value="AGENCY">Agence de location</option>
+          </select>
+        </label>
+
+        <label>
+          <span>Adresse email</span>
+          <input type="email" name="email" placeholder="vous@exemple.com" [(ngModel)]="email" required />
+        </label>
+
+        <label>
+          <span>Mot de passe</span>
+          <input type="password" name="password" placeholder="••••••••" [(ngModel)]="password" required minlength="6" />
+        </label>
+
+        <button class="submit-button" type="submit" [disabled]="authForm.invalid || loading">
+          {{ loading
+            ? (isRegister ? 'Création en cours...' : 'Connexion en cours...')
+            : (isRegister ? 'Créer mon compte' : 'Se connecter') }}
+          <span>↗</span>
+        </button>
+      </form>
+
+      <div class="error-message" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+      <p class="switch-text">
+        {{ isRegister ? 'Vous avez déjà un compte ?' : 'Vous n’avez pas encore de compte ?' }}
+        <a [routerLink]="isRegister ? '/connexion' : '/inscription'">{{ isRegister ? 'Se connecter' : 'S’inscrire' }}</a>
+      </p>
+    </div>
+  </div>
+</main>

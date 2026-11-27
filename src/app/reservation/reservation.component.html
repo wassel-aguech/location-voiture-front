@@ -1,0 +1,106 @@
+<main class="reservation-page">
+  <header class="reservation-header">
+    <div class="container header-inner">
+      <a routerLink="/" class="brand"><span class="brand-mark"><span></span><span></span></span><span>driveo<span class="brand-dot">.</span></span></a>
+      <div class="header-links">
+        <a routerLink="/recherche" class="back-link">← Retour aux véhicules</a>
+        <ng-container *ngIf="auth.isAuthenticated()">
+          <a [routerLink]="dashboardLink()" class="header-dashboard">Mon espace</a>
+          <button type="button" class="header-logout" (click)="logout()">Déconnexion</button>
+        </ng-container>
+      </div>
+    </div>
+  </header>
+
+  <section class="container reservation-layout">
+    <div class="vehicle-detail" *ngIf="vehicle as selected">
+      <p class="eyebrow"><span></span> Votre sélection</p>
+      <h1>{{ selected.label }}<br /><em>vous attend.</em></h1>
+      <div class="detail-image">
+        <img [src]="imageFor(selected)" [alt]="selected.label" />
+        <span class="vehicle-tag">{{ categoryLabel(selected) }} · {{ selected.city }}</span>
+      </div>
+      <div class="detail-info">
+        <div>
+          <h2>{{ selected.label }}</h2>
+          <p class="location">⌖ {{ selected.city }} · {{ selected.agencyName }}</p>
+        </div>
+        <div class="rating">{{ selected.productionYear }}<small> · {{ selected.doors }} portes</small></div>
+      </div>
+      <div class="specs">
+        <span><b>♙</b> {{ selected.seats }} places</span>
+        <span><b>⇄</b> {{ transmissionLabel(selected) }}</span>
+        <span><b>◉</b> {{ fuelLabel(selected) }}</span>
+        <span><b>◷</b> Climatisation</span>
+      </div>
+      <p class="description">{{ selected.description || 'Un véhicule préparé avec soin par notre agence partenaire pour vos déplacements en ville comme pour vos longues escapades.' }}</p>
+    </div>
+
+    <div class="vehicle-detail vehicle-detail--feedback" *ngIf="loading">
+      <p class="eyebrow"><span></span> Votre sélection</p>
+      <h1>Chargement<br /><em>du véhicule.</em></h1>
+    </div>
+
+    <div class="vehicle-detail vehicle-detail--feedback" *ngIf="!loading && !vehicle && errorMessage">
+      <p class="eyebrow"><span></span> Votre sélection</p>
+      <h1>Un petit<br /><em>détour.</em></h1>
+      <p class="feedback feedback--error">{{ errorMessage }}</p>
+      <a routerLink="/recherche" class="button button--link">Choisir un véhicule <span>↗</span></a>
+    </div>
+
+    <aside class="booking-card" *ngIf="vehicle as selected">
+      <ng-container *ngIf="!createdReservation; else confirmation">
+        <div class="booking-heading">
+          <p>Réserver ce véhicule</p>
+          <div><strong>{{ selected.dailyPrice | number:'1.0-0' }} DT</strong><span> / jour</span></div>
+        </div>
+
+        <div class="client-note" *ngIf="auth.currentUser() as user">
+          <span>Réservation au nom de</span>
+          <strong>{{ user.fullName }}</strong>
+          <small>{{ user.email }}</small>
+        </div>
+
+        <div class="role-note" *ngIf="!isClient">
+          <strong>Compte {{ auth.currentUser()?.role === 'AGENCY' ? 'agence' : 'administrateur' }}</strong>
+          <p>Seuls les comptes client peuvent envoyer une demande de réservation.</p>
+        </div>
+
+        <form *ngIf="isClient" (ngSubmit)="submitReservation()" #reservationForm="ngForm">
+          <div class="date-grid">
+            <label><span>Départ</span><input type="date" name="startDate" [min]="minDate" [(ngModel)]="startDate" required /></label>
+            <label><span>Retour</span><input type="date" name="endDate" [min]="startDate || minDate" [(ngModel)]="endDate" required /></label>
+          </div>
+          <label class="input-field"><span>Lieu de prise en charge</span><input type="text" name="pickupCity" [(ngModel)]="pickupCity" placeholder="Ex. Tunis" /></label>
+          <label class="input-field"><span>Remarques (facultatif)</span><textarea name="notes" rows="3" [(ngModel)]="notes" placeholder="Heure d'arrivée, siège bébé, demandes particulières…"></textarea></label>
+
+          <div class="price-summary">
+            <div><span>Location ({{ days || 0 }} jour{{ days > 1 ? 's' : '' }})</span><strong>{{ totalPrice | number:'1.0-0' }} DT</strong></div>
+            <div><span>Tarif journalier</span><strong>{{ selected.dailyPrice | number:'1.0-0' }} DT</strong></div>
+            <div class="total"><span>Total estimé</span><strong>{{ totalPrice | number:'1.0-0' }} DT</strong></div>
+          </div>
+
+          <p class="feedback feedback--error" *ngIf="errorMessage">{{ errorMessage }}</p>
+          <button class="button" type="submit" [disabled]="!canSubmit">{{ submitting ? 'Envoi en cours…' : 'Envoyer ma demande' }} <span>↗</span></button>
+          <p class="secure-note">⌁ Aucun débit avant confirmation par l'agence</p>
+        </form>
+      </ng-container>
+
+      <ng-template #confirmation>
+        <div class="confirmation" *ngIf="createdReservation as reservation">
+          <span class="confirmation-icon">✓</span>
+          <h2>Demande envoyée</h2>
+          <p>Votre réservation est en attente de confirmation par l'agence.</p>
+          <div class="confirmation-reference"><span>Référence</span><strong>{{ reservation.reference }}</strong></div>
+          <div class="confirmation-lines">
+            <div><span>Véhicule</span><strong>{{ reservation.vehicleLabel }}</strong></div>
+            <div><span>Période</span><strong>{{ reservation.startDate }} → {{ reservation.endDate }}</strong></div>
+            <div><span>Total</span><strong>{{ reservation.totalPrice | number:'1.0-0' }} DT</strong></div>
+          </div>
+          <a routerLink="/client" class="button button--link">Voir mes réservations <span>↗</span></a>
+          <a routerLink="/recherche" class="confirmation-back">Continuer à explorer</a>
+        </div>
+      </ng-template>
+    </aside>
+  </section>
+</main>

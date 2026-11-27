@@ -1,0 +1,89 @@
+<main class="dashboard-page">
+  <header class="dashboard-header">
+    <div class="container header-inner">
+      <a routerLink="/" class="brand"><span class="brand-mark"><span></span><span></span></span><span>driveo<span class="brand-dot">.</span></span></a>
+      <div class="header-links">
+        <a routerLink="/recherche" class="header-link">Trouver une voiture</a>
+        <button type="button" class="header-logout" (click)="logout()">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="dashboard-hero">
+    <div class="container hero-inner">
+      <div>
+        <p class="eyebrow"><span></span> Espace client</p>
+        <h1>Bonjour {{ auth.currentUser()?.fullName }},<br /><em>vos trajets vous attendent.</em></h1>
+        <p class="hero-text">Suivez vos demandes, consultez vos réservations et préparez votre prochaine escapade.</p>
+      </div>
+      <div class="hero-stats">
+        <div><strong>{{ pendingCount }}</strong><span>en attente</span></div>
+        <div><strong>{{ activeCount }}</strong><span>en cours</span></div>
+        <div><strong>{{ completedCount }}</strong><span>terminées</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container dashboard-content">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow"><span></span> Historique</p>
+        <h2>Mes réservations</h2>
+      </div>
+      <button class="refresh-button" type="button" (click)="loadReservations()" [disabled]="loading">Actualiser</button>
+    </div>
+
+    <p class="feedback feedback--error" *ngIf="errorMessage">{{ errorMessage }}</p>
+    <p class="feedback feedback--loading" *ngIf="loading">Chargement de vos réservations…</p>
+
+    <div class="empty-state" *ngIf="!loading && !errorMessage && reservations.length === 0">
+      <span aria-hidden="true">◷</span>
+      <h3>Aucune réservation pour le moment.</h3>
+      <p>Choisissez un véhicule et envoyez votre première demande en quelques clics.</p>
+      <a routerLink="/recherche" class="button button--dark">Explorer la flotte <span>↗</span></a>
+    </div>
+
+    <div class="reservation-list" *ngIf="!loading && reservations.length > 0">
+      <article class="reservation-card" *ngFor="let reservation of reservations">
+        <div class="reservation-visual">
+          <img [src]="imageFor(reservation)" [alt]="reservation.vehicleLabel" />
+          <span class="reference">{{ reservation.reference }}</span>
+        </div>
+        <div class="reservation-body">
+          <div class="reservation-top">
+            <div>
+              <h3>{{ reservation.vehicleLabel }}</h3>
+              <p class="meta">⌖ {{ reservation.pickupCity }} · {{ reservation.agencyName }}</p>
+            </div>
+            <span [class]="statusClass(reservation.status)">{{ statusLabel(reservation.status) }}</span>
+          </div>
+
+          <div class="reservation-grid">
+            <div><span>Départ</span><strong>{{ formatDate(reservation.startDate) }}</strong></div>
+            <div><span>Retour</span><strong>{{ formatDate(reservation.endDate) }}</strong></div>
+            <div><span>Durée</span><strong>{{ reservation.days }} jour{{ reservation.days > 1 ? 's' : '' }}</strong></div>
+            <div><span>Total</span><strong>{{ reservation.totalPrice | number:'1.0-0' }} DT</strong></div>
+          </div>
+
+          <p class="notes" *ngIf="reservation.notes">{{ reservation.notes }}</p>
+
+          <div class="reservation-actions">
+            <a routerLink="/recherche" class="ghost-link">Réserver à nouveau <span>↗</span></a>
+            <button
+              *ngIf="canCancel(reservation)"
+              class="cancel-button"
+              type="button"
+              [disabled]="cancellingId === reservation.id"
+              (click)="cancel(reservation)">
+              {{ cancellingId === reservation.id ? 'Annulation…' : 'Annuler la réservation' }}
+            </button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <footer class="dashboard-footer">
+    <div class="container"><span>© 2026 Driveo. Tous droits réservés.</span><a routerLink="/">Retour à l'accueil</a></div>
+  </footer>
+</main>

@@ -1,0 +1,259 @@
+<main class="dashboard-page">
+  <header class="dashboard-header">
+    <div class="container header-inner">
+      <a routerLink="/" class="brand"><span class="brand-mark"><span></span><span></span></span><span>driveo<span class="brand-dot">.</span></span></a>
+      <div class="header-links">
+        <a routerLink="/recherche" class="header-link">Voir la flotte publique</a>
+        <button type="button" class="header-logout" (click)="logout()">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="loading-state container" *ngIf="agencyLoading">
+    <p class="eyebrow"><span></span> Espace agence</p>
+    <h1>Chargement de<br /><em>votre espace.</em></h1>
+  </section>
+
+  <ng-container *ngIf="!agencyLoading">
+    <ng-container *ngIf="agency as current; else onboarding">
+      <section class="dashboard-hero">
+        <div class="container hero-inner">
+          <div>
+            <p class="eyebrow"><span></span> Espace agence</p>
+            <div class="agency-title">
+              <h1>{{ current.name }}</h1>
+              <span class="agency-status" [class.agency-status--suspended]="current.status === 'SUSPENDED'">{{ agencyStatusLabel }}</span>
+            </div>
+            <p class="hero-text">⌖ {{ current.city }}<ng-container *ngIf="current.email"> · {{ current.email }}</ng-container><ng-container *ngIf="current.phone"> · {{ current.phone }}</ng-container></p>
+            <p class="hero-description" *ngIf="current.description">{{ current.description }}</p>
+          </div>
+          <div class="hero-side">
+            <div class="hero-stats">
+              <div><strong>{{ vehicles.length }}</strong><span>véhicules</span></div>
+              <div><strong>{{ pendingReservations }}</strong><span>demandes</span></div>
+              <div><strong>{{ unreadNotifications }}</strong><span>alertes</span></div>
+            </div>
+            <button class="hero-edit" type="button" (click)="startAgencyEdit()">Modifier ma fiche</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="container dashboard-content">
+        <p class="feedback feedback--error" *ngIf="agencyError">{{ agencyError }}</p>
+        <ng-container *ngTemplateOutlet="agencyFormTpl"></ng-container>
+
+        <nav class="tabs" aria-label="Sections de l'espace agence">
+          <button type="button" [class.active]="activeTab === 'vehicles'" (click)="selectTab('vehicles')">Véhicules <span>{{ vehicles.length }}</span></button>
+          <button type="button" [class.active]="activeTab === 'reservations'" (click)="selectTab('reservations')">Réservations <span>{{ reservations.length }}</span></button>
+          <button type="button" [class.active]="activeTab === 'notifications'" (click)="selectTab('notifications')">Notifications <span>{{ unreadNotifications }}</span></button>
+        </nav>
+
+        <section class="tab-panel" *ngIf="activeTab === 'vehicles'">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow"><span></span> Catalogue</p>
+              <h2>Ma flotte</h2>
+            </div>
+            <button class="button button--dark" type="button" (click)="startCreateVehicle()">Ajouter un véhicule <span>＋</span></button>
+          </div>
+
+          <p class="feedback feedback--error" *ngIf="vehicleError">{{ vehicleError }}</p>
+
+          <div class="vehicle-form" *ngIf="showVehicleForm">
+            <div class="form-heading">
+              <h3>{{ editingVehicleId ? 'Modifier le véhicule' : 'Nouveau véhicule' }}</h3>
+              <button type="button" class="close-button" (click)="cancelVehicleForm()" aria-label="Fermer">×</button>
+            </div>
+            <form (ngSubmit)="saveVehicle()" #vehicleFormRef="ngForm">
+              <div class="form-grid form-grid--three">
+                <label><span>Marque</span><input type="text" name="brand" [(ngModel)]="vehicleForm.brand" required placeholder="Volkswagen" /></label>
+                <label><span>Modèle</span><input type="text" name="model" [(ngModel)]="vehicleForm.model" required placeholder="Touareg" /></label>
+                <label><span>Année</span><input type="number" name="productionYear" [(ngModel)]="vehicleForm.productionYear" required min="1980" max="2100" /></label>
+                <label><span>Catégorie</span><select name="category" [(ngModel)]="vehicleForm.category"><option *ngFor="let category of categories" [ngValue]="category">{{ category }}</option></select></label>
+                <label><span>Transmission</span><select name="transmission" [(ngModel)]="vehicleForm.transmission"><option *ngFor="let transmission of transmissions" [ngValue]="transmission">{{ transmission }}</option></select></label>
+                <label><span>Carburant</span><select name="fuel" [(ngModel)]="vehicleForm.fuel"><option *ngFor="let fuel of fuels" [ngValue]="fuel">{{ fuel }}</option></select></label>
+                <label><span>Places</span><input type="number" name="seats" [(ngModel)]="vehicleForm.seats" required min="1" max="9" /></label>
+                <label><span>Portes</span><input type="number" name="doors" [(ngModel)]="vehicleForm.doors" required min="2" max="6" /></label>
+                <label><span>Tarif / jour (DT)</span><input type="number" name="dailyPrice" [(ngModel)]="vehicleForm.dailyPrice" required min="1" step="0.01" /></label>
+                <label><span>Ville</span><input type="text" name="city" [(ngModel)]="vehicleForm.city" required placeholder="Tunis" /></label>
+                <label class="span-two"><span>Image (URL)</span><input type="text" name="imageUrl" [(ngModel)]="vehicleForm.imageUrl" placeholder="https://…" /></label>
+                <label><span>Statut</span><select name="status" [(ngModel)]="vehicleForm.status"><option *ngFor="let status of vehicleStatuses" [ngValue]="status">{{ vehicleStatusLabel(status) }}</option></select></label>
+                <label class="span-full"><span>Description</span><textarea name="description" rows="3" [(ngModel)]="vehicleForm.description" placeholder="Équipements, conditions de location, particularités…"></textarea></label>
+              </div>
+              <div class="form-actions">
+                <button class="button button--dark" type="submit" [disabled]="vehicleFormRef.invalid || savingVehicle">{{ savingVehicle ? 'Enregistrement…' : 'Enregistrer le véhicule' }}</button>
+                <button class="text-button" type="button" (click)="cancelVehicleForm()">Annuler</button>
+              </div>
+            </form>
+          </div>
+
+          <p class="feedback feedback--loading" *ngIf="vehiclesLoading">Chargement de votre flotte…</p>
+
+          <div class="empty-state" *ngIf="!vehiclesLoading && vehicles.length === 0">
+            <span aria-hidden="true">✦</span>
+            <h3>Votre flotte est encore vide.</h3>
+            <p>Ajoutez votre premier véhicule pour commencer à recevoir des demandes de réservation.</p>
+            <button class="button button--dark" type="button" (click)="startCreateVehicle()">Ajouter un véhicule</button>
+          </div>
+
+          <div class="vehicle-list" *ngIf="!vehiclesLoading && vehicles.length > 0">
+            <article class="vehicle-row" *ngFor="let vehicle of vehicles">
+              <img [src]="imageFor(vehicle)" [alt]="vehicle.label" />
+              <div class="vehicle-row-body">
+                <div class="vehicle-row-top">
+                  <div>
+                    <h3>{{ vehicle.label }}</h3>
+                    <p class="meta">{{ vehicle.productionYear }} · {{ categoryLabel(vehicle) }} · ⌖ {{ vehicle.city }}</p>
+                  </div>
+                  <span [class]="vehicleStatusClass(vehicle.status)">{{ vehicleStatusLabel(vehicle.status) }}</span>
+                </div>
+                <div class="vehicle-row-specs">
+                  <span>♙ {{ vehicle.seats }} places</span>
+                  <span>⇄ {{ transmissionLabel(vehicle) }}</span>
+                  <span>◉ {{ fuelLabel(vehicle) }}</span>
+                  <strong>{{ vehicle.dailyPrice | number:'1.0-0' }} DT <small>/ jour</small></strong>
+                </div>
+                <div class="vehicle-row-actions">
+                  <button type="button" class="action-link" (click)="startEditVehicle(vehicle)">Modifier</button>
+                  <label class="status-select">
+                    <span>Statut</span>
+                    <select [value]="vehicle.status" (change)="changeVehicleStatus(vehicle, $any($event.target).value)">
+                      <option *ngFor="let status of vehicleStatuses" [value]="status">{{ vehicleStatusLabel(status) }}</option>
+                    </select>
+                  </label>
+                  <button type="button" class="action-link action-link--danger" (click)="deleteVehicle(vehicle)">Supprimer</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="tab-panel" *ngIf="activeTab === 'reservations'">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow"><span></span> Demandes</p>
+              <h2>Réservations</h2>
+            </div>
+            <button class="refresh-button" type="button" (click)="loadReservations()" [disabled]="reservationsLoading">Actualiser</button>
+          </div>
+
+          <p class="feedback feedback--error" *ngIf="reservationError">{{ reservationError }}</p>
+          <p class="feedback feedback--loading" *ngIf="reservationsLoading">Chargement des réservations…</p>
+
+          <div class="empty-state" *ngIf="!reservationsLoading && reservations.length === 0">
+            <span aria-hidden="true">◷</span>
+            <h3>Aucune demande pour le moment.</h3>
+            <p>Les réservations envoyées par les clients apparaîtront ici.</p>
+          </div>
+
+          <div class="reservation-list" *ngIf="!reservationsLoading && reservations.length > 0">
+            <article class="reservation-row" *ngFor="let reservation of reservations">
+              <div class="reservation-row-top">
+                <div>
+                  <span class="reference">{{ reservation.reference }}</span>
+                  <h3>{{ reservation.vehicleLabel }}</h3>
+                  <p class="meta">{{ formatDate(reservation.startDate) }} → {{ formatDate(reservation.endDate) }} · {{ reservation.days }} jour{{ reservation.days > 1 ? 's' : '' }} · {{ reservation.totalPrice | number:'1.0-0' }} DT</p>
+                </div>
+                <span [class]="statusClass(reservation.status)">{{ statusLabel(reservation.status) }}</span>
+              </div>
+              <div class="reservation-client">
+                <div><span>Client</span><strong>{{ reservation.clientName }}</strong></div>
+                <div><span>Email</span><strong>{{ reservation.clientEmail }}</strong></div>
+                <div><span>Prise en charge</span><strong>{{ reservation.pickupCity }}</strong></div>
+              </div>
+              <p class="notes" *ngIf="reservation.notes">{{ reservation.notes }}</p>
+              <div class="reservation-row-actions" *ngIf="reservation.status === 'PENDING'">
+                <button class="action action--primary" type="button" [disabled]="updatingReservationId === reservation.id" (click)="updateReservationStatus(reservation, 'CONFIRMED')">Confirmer</button>
+                <button class="action action--danger" type="button" [disabled]="updatingReservationId === reservation.id" (click)="updateReservationStatus(reservation, 'REJECTED')">Refuser</button>
+              </div>
+              <div class="reservation-row-actions" *ngIf="reservation.status === 'CONFIRMED'">
+                <button class="action action--primary" type="button" [disabled]="updatingReservationId === reservation.id" (click)="updateReservationStatus(reservation, 'ONGOING')">Démarrer la location</button>
+              </div>
+              <div class="reservation-row-actions" *ngIf="reservation.status === 'ONGOING'">
+                <button class="action action--primary" type="button" [disabled]="updatingReservationId === reservation.id" (click)="updateReservationStatus(reservation, 'COMPLETED')">Marquer comme terminée</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="tab-panel" *ngIf="activeTab === 'notifications'">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow"><span></span> Suivi</p>
+              <h2>Notifications</h2>
+            </div>
+            <button class="refresh-button" type="button" (click)="loadNotifications()" [disabled]="notificationsLoading">Actualiser</button>
+          </div>
+
+          <p class="feedback feedback--error" *ngIf="notificationError">{{ notificationError }}</p>
+          <p class="feedback feedback--loading" *ngIf="notificationsLoading">Chargement des notifications…</p>
+
+          <div class="empty-state" *ngIf="!notificationsLoading && notifications.length === 0">
+            <span aria-hidden="true">⌁</span>
+            <h3>Aucune notification.</h3>
+            <p>Vous serez alerté ici dès qu'un client envoie ou annule une réservation.</p>
+          </div>
+
+          <div class="notification-list" *ngIf="!notificationsLoading && notifications.length > 0">
+            <article class="notification" [class.notification--unread]="!notification.read" *ngFor="let notification of notifications">
+              <span class="notification-mark" aria-hidden="true"></span>
+              <div class="notification-body">
+                <div class="notification-top">
+                  <h3>{{ notification.title }}</h3>
+                  <time>{{ formatDateTime(notification.createdAt) }}</time>
+                </div>
+                <p>{{ notification.message }}</p>
+                <button *ngIf="!notification.read" type="button" class="action-link" (click)="markNotificationRead(notification)">Marquer comme lue</button>
+              </div>
+            </article>
+          </div>
+        </section>
+      </section>
+    </ng-container>
+
+    <ng-template #onboarding>
+      <section class="onboarding-hero">
+        <div class="container">
+          <p class="eyebrow"><span></span> Espace agence</p>
+          <h1>Votre agence,<br /><em>à votre image.</em></h1>
+          <p class="hero-text">Créez votre fiche agence pour publier vos véhicules et recevoir les demandes de réservation des clients Driveo.</p>
+        </div>
+      </section>
+      <section class="container dashboard-content dashboard-content--onboarding">
+        <p class="feedback feedback--error" *ngIf="agencyError">{{ agencyError }}</p>
+        <ng-container *ngTemplateOutlet="agencyFormTpl"></ng-container>
+      </section>
+    </ng-template>
+  </ng-container>
+
+  <ng-template #agencyFormTpl>
+    <div class="agency-form-panel" *ngIf="showAgencyForm">
+      <div class="form-heading">
+        <div>
+          <h3>{{ agency ? 'Modifier la fiche agence' : 'Créer ma fiche agence' }}</h3>
+          <p>{{ agency ? 'Ces informations sont visibles par les clients.' : 'Quelques informations suffisent pour commencer.' }}</p>
+        </div>
+        <button *ngIf="agency" type="button" class="close-button" (click)="cancelAgencyEdit()" aria-label="Fermer">×</button>
+      </div>
+      <form (ngSubmit)="saveAgency()" #agencyFormRef="ngForm">
+        <div class="form-grid form-grid--three">
+          <label><span>Nom de l'agence</span><input type="text" name="agencyName" [(ngModel)]="agencyForm.name" required placeholder="Driveo Rent" /></label>
+          <label><span>Ville</span><input type="text" name="agencyCity" [(ngModel)]="agencyForm.city" required placeholder="Tunis" /></label>
+          <label><span>Téléphone</span><input type="text" name="agencyPhone" [(ngModel)]="agencyForm.phone" placeholder="+216 …" /></label>
+          <label><span>Email de contact</span><input type="email" name="agencyEmail" [(ngModel)]="agencyForm.email" placeholder="contact@agence.tn" /></label>
+          <label class="span-two"><span>Adresse</span><input type="text" name="agencyAddress" [(ngModel)]="agencyForm.address" placeholder="Rue, quartier, ville" /></label>
+          <label class="span-two"><span>Logo (URL)</span><input type="text" name="agencyLogo" [(ngModel)]="agencyForm.logoUrl" placeholder="https://…" /></label>
+          <label class="span-full"><span>Description</span><textarea name="agencyDescription" rows="3" [(ngModel)]="agencyForm.description" placeholder="Présentez votre agence et vos services…"></textarea></label>
+        </div>
+        <div class="form-actions">
+          <button class="button button--dark" type="submit" [disabled]="agencyFormRef.invalid || savingAgency">{{ savingAgency ? 'Enregistrement…' : (agency ? 'Enregistrer les modifications' : 'Créer mon agence') }}</button>
+          <button class="text-button" *ngIf="agency" type="button" (click)="cancelAgencyEdit()">Annuler</button>
+        </div>
+      </form>
+    </div>
+  </ng-template>
+
+  <footer class="dashboard-footer">
+    <div class="container"><span>© 2026 Driveo. Tous droits réservés.</span><a routerLink="/">Retour à l'accueil</a></div>
+  </footer>
+</main>
