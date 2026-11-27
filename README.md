@@ -1,27 +1,48 @@
-# LocationVoiture
+# Driveo · Frontend
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 17.3.17.
+Application Angular 20 avec rendu serveur pour la plateforme de location de voitures Driveo.
 
-## Development server
+## Prérequis
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+- Node.js 20 ou plus
+- Le backend Driveo démarré sur `http://localhost:8080` (voir `../locationVoiture back/README.md`)
 
-## Code scaffolding
+## Démarrage
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+```powershell
+npm install
+npm start
+```
+
+L'application est disponible sur `http://localhost:4200`.
 
 ## Build
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+```powershell
+npm run build
+```
 
-## Running unit tests
+Les artefacts sont générés dans `dist/location-voiture`.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Configuration
 
-## Running end-to-end tests
+L'URL de l'API est centralisée dans `src/app/core/api.config.ts` :
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+```ts
+export const API_URL = 'http://localhost:8080/api';
+```
 
-## Further help
+Toutes les requêtes passent par la gateway. Le jeton JWT est ajouté automatiquement par `src/app/auth/auth.interceptor.ts`.
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.io/cli) page.
+## Organisation
+
+| Dossier | Contenu |
+| --- | --- |
+| `src/app/home` | Page d'accueil publique |
+| `src/app/search` | Recherche et filtres de véhicules |
+| `src/app/reservation` | Tunnel de réservation |
+| `src/app/auth` | Connexion, inscription, guards, interceptor |
+| `src/app/client-dashboard` | Espace client et notifications |
+| `src/app/agency-dashboard` | Espace agence, flotte, réservations, notifications |
+| `src/app/notifications` | Service et modèles de notifications |
+| `src/app/vehicle`, `src/app/agency` | Modèles et services métier |
