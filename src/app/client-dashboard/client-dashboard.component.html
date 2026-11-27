@@ -83,6 +83,41 @@
     </div>
   </section>
 
+  <section class="container notifications-section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow"><span></span> Suivi</p>
+        <h2>Mes notifications <span class="unread-badge" *ngIf="unreadNotifications > 0">{{ unreadNotifications }}</span></h2>
+      </div>
+      <div class="notification-actions">
+        <button class="refresh-button" type="button" (click)="markAllNotificationsRead()" [disabled]="unreadNotifications === 0">Tout marquer comme lu</button>
+        <button class="refresh-button" type="button" (click)="loadNotifications()" [disabled]="notificationsLoading">Actualiser</button>
+      </div>
+    </div>
+
+    <p class="feedback feedback--error" *ngIf="notificationError">{{ notificationError }}</p>
+    <p class="feedback feedback--loading" *ngIf="notificationsLoading">Chargement de vos notifications…</p>
+
+    <div class="empty-state empty-state--compact" *ngIf="!notificationsLoading && !notificationError && notifications.length === 0">
+      <span aria-hidden="true">◔</span>
+      <h3>Aucune notification.</h3>
+      <p>Vous serez informé ici dès qu'une agence répond à l'une de vos demandes.</p>
+    </div>
+
+    <div class="notification-list" *ngIf="!notificationsLoading && notifications.length > 0">
+      <article class="notification-card" [class.notification-card--unread]="!notification.read" *ngFor="let notification of notifications">
+        <div>
+          <h3>{{ notification.title }}</h3>
+          <p>{{ notification.message }}</p>
+        </div>
+        <div class="notification-meta">
+          <time>{{ formatDateTime(notification.createdAt) }}</time>
+          <button *ngIf="!notification.read" type="button" class="ghost-link" (click)="markNotificationRead(notification)">Marquer comme lue</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
   <footer class="dashboard-footer">
     <div class="container"><span>© 2026 Driveo. Tous droits réservés.</span><a routerLink="/">Retour à l'accueil</a></div>
   </footer>

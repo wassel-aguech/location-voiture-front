@@ -2,10 +2,12 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Agency, AgencyNotification, AgencyRequest } from '../agency/agency.models';
+import { Agency, AgencyRequest } from '../agency/agency.models';
 import { AgencyService } from '../agency/agency.service';
 import { AuthService } from '../auth/auth.service';
 import { readErrorMessage } from '../core/api.config';
+import { AppNotification } from '../notifications/notification.models';
+import { NotificationService } from '../notifications/notification.service';
 import { RESERVATION_STATUS_LABELS, Reservation, ReservationStatus } from '../reservation/reservation.models';
 import { ReservationService } from '../reservation/reservation.service';
 import {
@@ -59,7 +61,7 @@ export class AgencyDashboardComponent implements OnInit {
   reservationError = '';
   updatingReservationId: number | null = null;
 
-  notifications: AgencyNotification[] = [];
+  notifications: AppNotification[] = [];
   notificationsLoading = false;
   notificationError = '';
 
@@ -67,6 +69,7 @@ export class AgencyDashboardComponent implements OnInit {
     private readonly agencyService: AgencyService,
     private readonly vehicleService: VehicleService,
     private readonly reservationService: ReservationService,
+    private readonly notificationService: NotificationService,
     private readonly router: Router,
     auth: AuthService,
     @Inject(PLATFORM_ID) private readonly platformId: object
@@ -153,7 +156,7 @@ export class AgencyDashboardComponent implements OnInit {
   loadNotifications(): void {
     this.notificationsLoading = true;
     this.notificationError = '';
-    this.agencyService.notifications().subscribe({
+    this.notificationService.mine().subscribe({
       next: notifications => {
         this.notifications = notifications;
         this.notificationsLoading = false;
@@ -331,11 +334,11 @@ export class AgencyDashboardComponent implements OnInit {
     });
   }
 
-  markNotificationRead(notification: AgencyNotification): void {
+  markNotificationRead(notification: AppNotification): void {
     if (notification.read) {
       return;
     }
-    this.agencyService.markNotificationRead(notification.id).subscribe({
+    this.notificationService.markRead(notification.id).subscribe({
       next: updated => {
         this.notifications = this.notifications.map(item => item.id === updated.id ? updated : item);
       },

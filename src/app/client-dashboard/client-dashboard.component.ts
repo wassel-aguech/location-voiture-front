@@ -3,6 +3,8 @@ import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { readErrorMessage } from '../core/api.config';
+import { AppNotification } from '../notifications/notification.models';
+import { NotificationService } from '../notifications/notification.service';
 import { DEFAULT_VEHICLE_IMAGE } from '../vehicle/vehicle.models';
 import { RESERVATION_STATUS_LABELS, Reservation, ReservationStatus } from '../reservation/reservation.models';
 import { ReservationService } from '../reservation/reservation.service';
@@ -21,8 +23,13 @@ export class ClientDashboardComponent implements OnInit {
   errorMessage = '';
   cancellingId: number | null = null;
 
+  notifications: AppNotification[] = [];
+  notificationsLoading = false;
+  notificationError = '';
+
   constructor(
     private readonly reservationService: ReservationService,
+    private readonly notificationService: NotificationService,
     private readonly router: Router,
     auth: AuthService,
     @Inject(PLATFORM_ID) private readonly platformId: object
@@ -33,6 +40,7 @@ export class ClientDashboardComponent implements OnInit {
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       this.loadReservations();
+      this.loadNotifications();
     }
   }
 
@@ -47,6 +55,10 @@ export class ClientDashboardComponent implements OnInit {
 
   get completedCount(): number {
     return this.reservations.filter(reservation => reservation.status === 'COMPLETED').length;
+  }
+
+  get unreadNotifications(): number {
+    return this.notifications.filter(notification => !notification.read).length;
   }
 
   loadReservations(): void {
@@ -90,6 +102,49 @@ export class ClientDashboardComponent implements OnInit {
     return reservation.status === 'PENDING' || reservation.status === 'CONFIRMED';
   }
 
+  loadNotifications(): void {
+    this.notificationsLoading = true;
+    this.notificationError = '';
+    this.notificationService.mine().subscribe({
+      next: notifications => {
+        this.notifications = notifications;
+        this.notificationsLoading = false;
+      },
+      error: error => {
+        this.notificationsLoading = false;
+        this.notificationError = readErrorMessage(error, 'Impossible de charger vos notifications.');
+      }
+    });
+  }
+
+  markNotificationRead(notification: AppNotification): void {
+    if (notification.read) {
+      return;
+    }
+    this.notificationService.markRead(notification.id).subscribe({
+      next: updated => {
+        this.notifications = this.notifications.map(item => item.id === updated.id ? updated : item);
+      },
+      error: error => {
+        this.notificationError = readErrorMessage(error, 'Impossible de marquer cette notification.');
+      }
+    });
+  }
+
+  markAllNotificationsRead(): void {
+    if (this.unreadNotifications === 0) {
+      return;
+    }
+    this.notificationService.markAllRead().subscribe({
+      next: () => {
+        this.notifications = this.notifications.map(item => ({ ...item, read: true }));
+      },
+      error: error => {
+        this.notificationError = readErrorMessage(error, 'Impossible de marquer les notifications.');
+      }
+    });
+  }
+
   statusLabel(status: ReservationStatus): string {
     return RESERVATION_STATUS_LABELS[status];
   }
@@ -104,6 +159,20 @@ export class ClientDashboardComponent implements OnInit {
       return value;
     }
     return date.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  formatDateTime(value: string): string {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) {
+      return value;
+    }
+    return date.toLocaleString('fr-FR', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
   }
 
   imageFor(reservation: Reservation): string {

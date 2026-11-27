@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { HomeComponent } from './home/home.component';
 import { RechercheComponent } from './search/recherche.component';
 import { ReservationComponent } from './reservation/reservation.component';
 import { AuthComponent } from './auth/auth.component';
@@ -8,6 +9,7 @@ import { ClientDashboardComponent } from './client-dashboard/client-dashboard.co
 import { AgencyDashboardComponent } from './agency-dashboard/agency-dashboard.component';
 
 export const routes: Routes = [
+  { path: '', component: HomeComponent },
   { path: 'recherche', component: RechercheComponent },
   { path: 'reservation', component: ReservationComponent, canActivate: [authGuard] },
   { path: 'connexion', component: AuthComponent },

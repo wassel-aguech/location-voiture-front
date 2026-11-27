@@ -2,11 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Observable, tap } from 'rxjs';
+import { API_URL } from '../core/api.config';
 import { AuthResponse, AuthUser, LoginRequest, RegisterRequest } from './auth.models';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private readonly apiUrl = 'http://localhost:8080/api/auth';
+  private readonly apiUrl = `${API_URL}/auth`;
   private readonly tokenKey = 'driveo_token';
   private readonly userKey = 'driveo_user';
 

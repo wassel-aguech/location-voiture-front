@@ -74,8 +74,7 @@ h2 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; lette
 .ghost-link:hover { color: #e85c32; }
 .cancel-button { padding: 0; border: 0; background: transparent; color: #a53b1b; font-size: 11px; text-decoration: underline; cursor: pointer; }
 .cancel-button:disabled { opacity: .5; cursor: not-allowed; }
-.dashboard-footer { border-top: 1px solid #deddd7; }
-.dashboard-footer .container { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 74px; color: #69737b; font-size: 11px; }
+.dashboard-footer { border-top: 1px solid #deddd7; }.dashboard-footer .container { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 74px; color: #69737b; font-size: 11px; }
 .dashboard-footer a:hover { color: #e85c32; }
 @media (max-width: 900px) {
   .hero-inner { align-items: flex-start; flex-direction: column; gap: 30px; }
@@ -93,4 +92,22 @@ h2 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 30px; lette
   .reservation-body { padding: 18px; }
   .reservation-top { flex-direction: column; gap: 10px; }
   .reservation-actions { align-items: flex-start; flex-direction: column; }
+}
+
+.notifications-section { margin-top: 56px; padding-bottom: 20px; }
+.notification-actions { display: flex; align-items: center; gap: 10px; }
+.unread-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; margin-left: 10px; padding: 0 7px; background: #e85c32; color: white; font-family: 'Space Grotesk', sans-serif; font-size: 11px; vertical-align: middle; }
+.notification-list { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+.notification-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; padding: 20px 22px; border: 1px solid #ecebe6; background: #fffdfa; }
+.notification-card--unread { border-left: 3px solid #e85c32; background: #fff8f4; }
+.notification-card h3 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 15px; letter-spacing: -.3px; }
+.notification-card p { margin: 7px 0 0; color: #69737b; font-size: 12px; line-height: 1.6; }
+.notification-meta { display: flex; flex: 0 0 auto; flex-direction: column; align-items: flex-end; gap: 8px; }
+.notification-meta time { color: #8b949b; font-size: 10px; white-space: nowrap; }
+.notification-meta .ghost-link { padding: 0; border: 0; background: transparent; cursor: pointer; }
+.empty-state--compact { margin-top: 24px; padding: 38px 24px; }
+@media (max-width: 600px) {
+  .notification-actions { align-items: flex-start; flex-direction: column; }
+  .notification-card { flex-direction: column; gap: 12px; }
+  .notification-meta { align-items: flex-start; }
 }

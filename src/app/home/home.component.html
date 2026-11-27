@@ -1,0 +1,113 @@
+<div class="page-shell">
+  <header class="site-header">
+    <nav class="nav container" aria-label="Navigation principale">
+      <a class="brand" href="#top" aria-label="Driveo accueil">
+        <span class="brand-mark"><span></span><span></span></span>
+        <span>driveo<span class="brand-dot">.</span></span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" [attr.aria-expanded]="mobileMenuOpen" (click)="toggleMobileMenu()">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="nav-links" [class.nav-links--open]="mobileMenuOpen">
+        <a href="#flotte" (click)="mobileMenuOpen = false">Notre flotte</a>
+        <a href="#fonctionnalites" (click)="mobileMenuOpen = false">Pourquoi Driveo</a>
+        <a href="#etapes" (click)="mobileMenuOpen = false">Comment ça marche</a>
+        <a href="#contact" (click)="mobileMenuOpen = false">Contact</a>
+        <div class="mobile-actions" *ngIf="!auth.isAuthenticated()">
+          <a class="text-link" routerLink="/connexion">Se connecter</a>
+          <a class="button button--small button--dark" routerLink="/inscription">Créer un compte</a>
+        </div>
+        <div class="mobile-actions" *ngIf="auth.isAuthenticated()">
+          <span class="nav-user">{{ auth.currentUser()?.fullName }}</span>
+          <a *ngIf="dashboardLink() as link" class="text-link" [routerLink]="link" (click)="mobileMenuOpen = false">Mon espace</a>
+          <button class="text-link logout-button" type="button" (click)="logout()">Se déconnecter</button>
+        </div>
+      </div>
+
+      <div class="nav-actions" *ngIf="!auth.isAuthenticated()">
+        <a class="text-link" routerLink="/connexion">Se connecter</a>
+        <a class="button button--small button--dark" routerLink="/inscription">Créer un compte</a>
+      </div>
+      <div class="nav-actions" *ngIf="auth.isAuthenticated()">
+        <span class="nav-user">Bonjour, {{ auth.currentUser()?.fullName }}</span>
+        <a *ngIf="dashboardLink() as link" class="text-link" [routerLink]="link">Mon espace</a>
+        <button class="text-link logout-button" type="button" (click)="logout()">Se déconnecter</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero container">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> Votre route commence ici</p>
+        <h1>La liberté de partir, <em>sans détour.</em></h1>
+        <p class="hero-text">Louez une voiture qui vous ressemble auprès d'agences de confiance. Simplement, rapidement, partout en Tunisie.</p>
+        <div class="hero-actions">
+          <a class="button button--accent" routerLink="/recherche">Trouver ma voiture <span class="button-arrow">↗</span></a>
+          <a class="play-link" href="#etapes"><span class="play-icon">▶</span><span>Découvrir Driveo</span></a>
+        </div>
+        <div class="trust-row">
+          <div class="avatar-stack" aria-hidden="true"><span>AY</span><span>MK</span><span>SB</span><span>+</span></div>
+          <p><strong>4.9/5</strong> par plus de 2 000 voyageurs</p>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-image-wrap">
+          <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=88" alt="Voiture de sport sur une route de montagne" />
+          <div class="image-shade"></div>
+          <div class="hero-image-label"><span class="status-dot"></span> Prêt à prendre la route</div>
+        </div>
+        <div class="hero-note hero-note--top"><span class="note-icon">✦</span><strong>+ 120</strong><small>véhicules disponibles</small></div>
+        <div class="hero-note hero-note--bottom"><span class="quote-mark">“</span><p>Une expérience<br /><strong>qui roule.</strong></p></div>
+        <div class="route-scribble" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="search-section" id="recherche">
+      <div class="search-card container">
+        <div class="search-heading"><span class="search-pin">⌖</span><div><p class="search-label">Commencez votre aventure</p><h2>Où souhaitez-vous aller ?</h2></div></div>
+        <form class="search-form" (submit)="$event.preventDefault(); submitSearch()">
+          <label class="field"><span>Lieu de prise en charge</span><select name="location"><option>Tunis, Tunisie</option><option>Sousse, Tunisie</option><option>Djerba, Tunisie</option></select></label>
+          <label class="field"><span>Date de départ</span><input type="date" name="startDate" /></label>
+          <label class="field"><span>Date de retour</span><input type="date" name="endDate" /></label>
+          <button class="button button--accent search-button" type="submit">Rechercher <span>⌕</span></button>
+        </form>
+        <p class="search-feedback" *ngIf="searchSubmitted">Les meilleures voitures disponibles à Tunis arrivent bientôt.</p>
+      </div>
+    </section>
+
+    <section class="feature-section container" id="fonctionnalites">
+      <div class="section-intro"><p class="eyebrow"><span class="eyebrow-line"></span> Pourquoi Driveo</p><h2>Tout ce qu'il faut pour <em>bien voyager.</em></h2></div>
+      <p class="section-description">Des véhicules sélectionnés, des agences vérifiées et une réservation sans friction. Nous nous occupons du reste.</p>
+      <div class="feature-grid">
+        <article class="feature-card feature-card--highlight"><span class="feature-number">01</span><div class="feature-icon feature-icon--orange">✦</div><h3>Des agences de confiance</h3><p>Chaque partenaire est vérifié pour vous offrir une location sereine, du départ au retour.</p><a href="#agences">En savoir plus <span>↗</span></a></article>
+        <article class="feature-card"><span class="feature-number">02</span><div class="feature-icon">⌕</div><h3>Trouvez votre match</h3><p>Comparez les modèles, les prix et les équipements en quelques clics, selon vos envies.</p><a href="#flotte">Voir la flotte <span>↗</span></a></article>
+        <article class="feature-card"><span class="feature-number">03</span><div class="feature-icon">♡</div><h3>Un voyage qui vous ressemble</h3><p>Citadine agile ou SUV d'aventure, votre prochaine histoire commence avec la bonne voiture.</p><a href="#flotte">Explorer <span>↗</span></a></article>
+      </div>
+    </section>
+
+    <section class="fleet-section" id="flotte">
+      <div class="container">
+        <div class="section-header"><div><p class="eyebrow"><span class="eyebrow-line"></span> Une flotte pour chaque histoire</p><h2>Vos prochaines <em>escapades.</em></h2></div><a class="underlined-link" routerLink="/recherche">Voir toute la flotte <span>↗</span></a></div>
+        <div class="vehicle-grid">
+          <article class="vehicle-card" *ngFor="let vehicle of vehicles">
+            <div class="vehicle-image"><img [src]="vehicle.image" [alt]="vehicle.name" /><span class="vehicle-category">{{ vehicle.category }}</span><button class="favorite" type="button" aria-label="Ajouter aux favoris">♡</button></div>
+            <div class="vehicle-content"><div class="vehicle-title"><h3>{{ vehicle.name }}</h3><p><strong>{{ vehicle.price }} DT</strong> / jour</p></div><div class="vehicle-specs"><span>♙ {{ vehicle.seats }} places</span><span>⇄ {{ vehicle.transmission }}</span><span>◉ {{ vehicle.fuel }}</span></div><a class="vehicle-link" routerLink="/recherche">Réserver ce véhicule <span>↗</span></a></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="steps-section container" id="etapes">
+      <div class="steps-image"><img src="https://images.unsplash.com/photo-1468818438311-4bab781ab9b7?auto=format&fit=crop&w=1100&q=85" alt="Route côtière au coucher du soleil" /><span class="image-caption">La route vous attend.</span></div>
+      <div class="steps-copy"><p class="eyebrow"><span class="eyebrow-line"></span> C'est aussi simple que ça</p><h2>Du premier clic<br />au <em>dernier kilomètre.</em></h2><div class="steps-list"><div class="step"><span>01</span><div><h3>Choisissez votre destination</h3><p>Indiquez où et quand vous voulez prendre la route.</p></div></div><div class="step"><span>02</span><div><h3>Trouvez votre voiture</h3><p>Parcourez une sélection pensée pour votre voyage.</p></div></div><div class="step"><span>03</span><div><h3>Réservez, c'est parti</h3><p>Confirmez votre réservation et profitez du trajet.</p></div></div></div></div>
+    </section>
+
+    <section class="cta-section container" id="inscription"><div class="cta-inner"><div><p class="eyebrow eyebrow--light"><span class="eyebrow-line"></span> Pour les agences</p><h2>Votre flotte mérite<br /><em>d'être découverte.</em></h2><p>Rejoignez le réseau Driveo et donnez à vos véhicules la visibilité qu'ils méritent.</p></div><a class="button button--light" href="#contact">Devenir partenaire <span>↗</span></a><div class="cta-shape" aria-hidden="true"></div></div></section>
+  </main>
+
+  <footer class="site-footer" id="contact"><div class="container footer-top"><a class="brand brand--footer" href="#top"><span class="brand-mark"><span></span><span></span></span><span>driveo<span class="brand-dot">.</span></span></a><p>Des routes plus belles<br />commencent ici.</p><div class="footer-links"><div><h4>Découvrir</h4><a href="#flotte">Notre flotte</a><a href="#fonctionnalites">Pourquoi Driveo</a><a href="#etapes">Comment ça marche</a></div><div><h4>Besoin d'aide ?</h4><a href="#contact">Centre d'aide</a><a href="#contact">Nous contacter</a><a href="#contact">Devenir partenaire</a></div></div></div><div class="container footer-bottom"><span>© 2026 Driveo. Tous droits réservés.</span><div><a href="#confidentialite">Confidentialité</a><a href="#conditions">Conditions générales</a></div><span class="made-in">Made for the road <span>✦</span></span></div></footer>
+</div>

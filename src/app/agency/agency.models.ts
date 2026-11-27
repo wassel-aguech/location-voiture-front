@@ -24,15 +24,3 @@ export interface AgencyRequest {
   email: string;
   logoUrl: string;
 }
-
-export type AgencyNotificationType = 'RESERVATION_CREATED' | 'RESERVATION_CANCELLED' | 'SYSTEM';
-
-export interface AgencyNotification {
-  id: number;
-  agencyId: number;
-  title: string;
-  message: string;
-  type: AgencyNotificationType;
-  read: boolean;
-  createdAt: string;
-}
