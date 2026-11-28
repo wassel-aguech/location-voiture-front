@@ -189,7 +189,7 @@ export class VehicleDetailComponent implements OnInit {
     const role = this.auth.currentUser()?.role;
     if (role === 'AGENCY') return '/agence';
     if (role === 'CLIENT') return '/client';
-    if (role === 'ADMIN') return '/';
+    if (role === 'ADMIN') return '/admin';
     return '/connexion';
   }
 

@@ -53,7 +53,7 @@ export class AuthComponent {
       next: () => {
         this.loading = false;
         const role = this.authService.currentUser()?.role;
-        const fallback = role === 'AGENCY' ? '/agence' : role === 'CLIENT' ? '/client' : '/';
+        const fallback = role === 'AGENCY' ? '/agence' : role === 'CLIENT' ? '/client' : role === 'ADMIN' ? '/admin' : '/';
         const target = this.returnUrl && this.returnUrl !== '/' ? this.returnUrl : fallback;
         this.router.navigateByUrl(target);
       },

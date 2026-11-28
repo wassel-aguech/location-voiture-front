@@ -37,6 +37,10 @@ export class VehicleService {
     return this.http.get<Vehicle[]>(`${this.apiUrl}/mine`);
   }
 
+  adminList(): Observable<Vehicle[]> {
+    return this.http.get<Vehicle[]>(`${this.apiUrl}/admin/all`);
+  }
+
   create(request: VehicleRequest): Observable<Vehicle> {
     return this.http.post<Vehicle>(this.apiUrl, request);
   }

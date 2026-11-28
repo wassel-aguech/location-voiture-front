@@ -2,8 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_URL } from '../core/api.config';
-import { ReviewRequest, ReviewSummary, VehicleRating, VehicleReview } from './review.models';
-
+import { AdminReview, ReviewRequest, ReviewSummary, VehicleRating, VehicleReview } from './review.models';
 @Injectable({ providedIn: 'root' })
 export class ReviewService {
   private readonly apiUrl = `${API_URL}/vehicles`;
@@ -33,5 +32,13 @@ export class ReviewService {
 
   deleteMine(vehicleId: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${vehicleId}/reviews/me`);
+  }
+
+  adminList(): Observable<AdminReview[]> {
+    return this.http.get<AdminReview[]>(`${this.apiUrl}/admin/reviews`);
+  }
+
+  adminDelete(reviewId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/admin/reviews/${reviewId}`);
   }
 }

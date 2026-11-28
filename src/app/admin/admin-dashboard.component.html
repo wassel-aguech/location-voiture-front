@@ -1,0 +1,290 @@
+<main class="admin-page">
+  <header class="dashboard-header">
+    <div class="container header-inner">
+      <a routerLink="/" class="brand"><span class="brand-mark"><span></span><span></span></span><span>driveo<span class="brand-dot">.</span></span></a>
+      <div class="header-links">
+        <a routerLink="/recherche" class="header-link">Voir la flotte</a>
+        <a routerLink="/profil" class="header-link">Mon profil</a>
+        <button type="button" class="header-logout" (click)="logout()">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="admin-hero">
+    <div class="container hero-inner">
+      <div>
+        <p class="eyebrow"><span></span> Administration</p>
+        <h1>La plateforme,<br /><em>sous contrôle.</em></h1>
+        <p class="hero-text">Gérez les comptes, les agences, les réservations et la qualité des avis publiés sur Driveo.</p>
+      </div>
+      <div class="hero-stats">
+        <div><strong>{{ users.length }}</strong><span>utilisateurs</span><small>{{ clientCount }} clients</small></div>
+        <div><strong>{{ agencies.length }}</strong><span>agences</span><small>{{ activeAgencies }} actives</small></div>
+        <div><strong>{{ vehicles.length }}</strong><span>véhicules</span><small>{{ availableVehicles }} disponibles</small></div>
+        <div><strong>{{ reservations.length }}</strong><span>réservations</span><small>{{ pendingReservations }} en attente</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container admin-content">
+    <div class="admin-toolbar">
+      <nav class="tabs" aria-label="Sections d'administration">
+        <button type="button" [class.tab--active]="activeTab === 'users'" (click)="setTab('users')">
+          Utilisateurs <span>{{ users.length }}</span>
+        </button>
+        <button type="button" [class.tab--active]="activeTab === 'agencies'" (click)="setTab('agencies')">
+          Agences <span>{{ agencies.length }}</span>
+        </button>
+        <button type="button" [class.tab--active]="activeTab === 'reservations'" (click)="setTab('reservations')">
+          Réservations <span>{{ reservations.length }}</span>
+        </button>
+        <button type="button" [class.tab--active]="activeTab === 'reviews'" (click)="setTab('reviews')">
+          Avis <span>{{ reviews.length }}</span>
+        </button>
+      </nav>
+      <button class="refresh-button" type="button" (click)="loadAll()" [disabled]="loading">Actualiser</button>
+    </div>
+
+    <p class="feedback feedback--error" *ngIf="errorMessage">{{ errorMessage }}</p>
+    <p class="feedback feedback--loading" *ngIf="loading">Chargement des données de la plateforme…</p>
+
+    <div class="action-bar" *ngIf="!loading && (actionSuccess || actionError)">
+      <p class="feedback feedback--success" *ngIf="actionSuccess">{{ actionSuccess }}</p>
+      <p class="feedback feedback--error" *ngIf="actionError">{{ actionError }}</p>
+    </div>
+
+    <ng-container *ngIf="!loading && !errorMessage">
+      <section *ngIf="activeTab === 'users'">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow"><span></span> Comptes</p>
+            <h2>Utilisateurs</h2>
+            <p>Modifiez le rôle d'un compte ou vérifiez ses coordonnées.</p>
+          </div>
+          <label class="search-field">
+            <span>Rechercher</span>
+            <input type="search" [(ngModel)]="userSearch" placeholder="Nom, email ou téléphone" />
+          </label>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Utilisateur</th>
+                <th>Email</th>
+                <th>Téléphone</th>
+                <th>Rôle</th>
+                <th>Inscrit le</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let user of filteredUsers">
+                <td>
+                  <div class="user-cell">
+                    <span class="avatar">{{ initials(user) }}</span>
+                    <div>
+                      <strong>{{ user.fullName }}</strong>
+                      <small>#{{ user.id }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.phone || '—' }}</td>
+                <td>
+                  <span [class]="'role-badge role-badge--' + user.role.toLowerCase()">{{ roleLabel(user.role) }}</span>
+                </td>
+                <td>{{ formatDate(user.createdAt) }}</td>
+                <td class="actions-cell">
+                  <select
+                    [ngModel]="roleDrafts[user.id]"
+                    (ngModelChange)="roleDrafts[user.id] = $event"
+                    [disabled]="isSelf(user) || savingUserId === user.id"
+                    [attr.aria-label]="'Rôle de ' + user.fullName">
+                    <option *ngFor="let role of roles" [ngValue]="role">{{ roleLabel(role) }}</option>
+                  </select>
+                  <button
+                    type="button"
+                    class="apply-button"
+                    [disabled]="isSelf(user) || savingUserId === user.id || roleDrafts[user.id] === user.role"
+                    (click)="updateRole(user)">
+                    {{ savingUserId === user.id ? '…' : 'Appliquer' }}
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="empty-inline" *ngIf="filteredUsers.length === 0">Aucun utilisateur ne correspond à cette recherche.</p>
+        <p class="hint-inline">Votre propre rôle administrateur ne peut pas être retiré depuis cette interface.</p>
+      </section>
+
+      <section *ngIf="activeTab === 'agencies'">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow"><span></span> Partenaires</p>
+            <h2>Agences</h2>
+            <p>{{ activeAgencies }} active{{ activeAgencies > 1 ? 's' : '' }}, {{ suspendedAgencies }} suspendue{{ suspendedAgencies > 1 ? 's' : '' }}.</p>
+          </div>
+        </div>
+
+        <div class="agency-grid">
+          <article class="agency-card" *ngFor="let agency of agencies">
+            <div class="agency-top">
+              <div>
+                <h3>{{ agency.name }}</h3>
+                <p>⌖ {{ agency.city }} · #{{ agency.id }}</p>
+              </div>
+              <span [class]="agency.status === 'ACTIVE' ? 'status status--active' : 'status status--suspended'">
+                {{ agencyStatusLabel(agency.status) }}
+              </span>
+            </div>
+
+            <p class="agency-description">{{ agency.description || 'Aucune description renseignée.' }}</p>
+
+            <dl class="agency-meta">
+              <div><dt>Propriétaire</dt><dd>#{{ agency.ownerUserId }}</dd></div>
+              <div><dt>Email</dt><dd>{{ agency.email || '—' }}</dd></div>
+              <div><dt>Téléphone</dt><dd>{{ agency.phone || '—' }}</dd></div>
+              <div><dt>Créée le</dt><dd>{{ formatDate(agency.createdAt) }}</dd></div>
+            </dl>
+
+            <button
+              type="button"
+              class="button"
+              [class.button--danger]="agency.status === 'ACTIVE'"
+              [class.button--dark]="agency.status !== 'ACTIVE'"
+              [disabled]="savingAgencyId === agency.id"
+              (click)="toggleAgencyStatus(agency)">
+              {{ savingAgencyId === agency.id ? 'Mise à jour…' : (agency.status === 'ACTIVE' ? "Suspendre l'agence" : "Réactiver l'agence") }}
+            </button>
+          </article>
+        </div>
+
+        <div class="empty-state" *ngIf="agencies.length === 0">
+          <span aria-hidden="true">⌂</span>
+          <h3>Aucune agence enregistrée.</h3>
+          <p>Les agences créées par les comptes partenaires apparaîtront ici.</p>
+        </div>
+      </section>
+
+      <section *ngIf="activeTab === 'reservations'">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow"><span></span> Activité</p>
+            <h2>Réservations</h2>
+            <p>Suivez les demandes et ajustez leur statut si nécessaire.</p>
+          </div>
+          <label class="search-field">
+            <span>Filtrer par statut</span>
+            <select [(ngModel)]="reservationFilter">
+              <option value="ALL">Tous les statuts</option>
+              <option *ngFor="let status of reservationStatuses" [value]="status">{{ reservationStatusLabel(status) }}</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Référence</th>
+                <th>Client</th>
+                <th>Véhicule</th>
+                <th>Agence</th>
+                <th>Période</th>
+                <th>Total</th>
+                <th>Statut</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let reservation of filteredReservations">
+                <td><strong class="reference">{{ reservation.reference }}</strong></td>
+                <td>
+                  <strong>{{ reservation.clientName }}</strong>
+                  <small class="cell-note">{{ reservation.clientEmail }}</small>
+                </td>
+                <td>{{ reservation.vehicleLabel }}</td>
+                <td>{{ reservation.agencyName }}</td>
+                <td>
+                  {{ formatDate(reservation.startDate) }}<br />
+                  <small class="cell-note">au {{ formatDate(reservation.endDate) }}</small>
+                </td>
+                <td>{{ formatMoney(reservation.totalPrice) }}</td>
+                <td>
+                  <span [class]="'status status--' + reservation.status.toLowerCase()">
+                    {{ reservationStatusLabel(reservation.status) }}
+                  </span>
+                </td>
+                <td class="actions-cell">
+                  <select
+                    [ngModel]="reservationDrafts[reservation.id]"
+                    (ngModelChange)="reservationDrafts[reservation.id] = $event"
+                    [disabled]="savingReservationId === reservation.id"
+                    [attr.aria-label]="'Statut de la réservation ' + reservation.reference">
+                    <option *ngFor="let status of reservationStatuses" [ngValue]="status">{{ reservationStatusLabel(status) }}</option>
+                  </select>
+                  <button
+                    type="button"
+                    class="apply-button"
+                    [disabled]="savingReservationId === reservation.id || reservationDrafts[reservation.id] === reservation.status"
+                    (click)="updateReservation(reservation)">
+                    {{ savingReservationId === reservation.id ? '…' : 'Appliquer' }}
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="empty-inline" *ngIf="filteredReservations.length === 0">Aucune réservation ne correspond à ce filtre.</p>
+      </section>
+
+      <section *ngIf="activeTab === 'reviews'">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow"><span></span> Qualité</p>
+            <h2>Avis publiés</h2>
+            <p>{{ reviews.length }} avis, note moyenne {{ averageRating }} / 5. Supprimez les contenus inappropriés.</p>
+          </div>
+        </div>
+
+        <div class="review-grid">
+          <article class="review-card" *ngFor="let review of reviews">
+            <div class="review-top">
+              <div>
+                <strong>{{ review.userName }}</strong>
+                <span class="review-stars">{{ ratingText(review.rating) }}</span>
+              </div>
+              <time>{{ formatDate(review.createdAt) }}</time>
+            </div>
+            <p class="review-vehicle">{{ review.vehicleLabel }} · véhicule #{{ review.vehicleId }}</p>
+            <p class="review-comment" *ngIf="review.comment">{{ review.comment }}</p>
+            <p class="review-comment review-comment--empty" *ngIf="!review.comment">Aucun commentaire.</p>
+            <button
+              type="button"
+              class="delete-button"
+              [disabled]="deletingReviewId === review.id"
+              (click)="deleteReview(review)">
+              {{ deletingReviewId === review.id ? 'Suppression…' : 'Supprimer cet avis' }}
+            </button>
+          </article>
+        </div>
+
+        <div class="empty-state" *ngIf="reviews.length === 0">
+          <span aria-hidden="true">☆</span>
+          <h3>Aucun avis publié.</h3>
+          <p>Les retours des clients apparaîtront ici pour modération.</p>
+        </div>
+      </section>
+    </ng-container>
+  </section>
+
+  <footer class="dashboard-footer">
+    <div class="container">
+      <span>© 2026 Driveo. Tous droits réservés.</span>
+      <a routerLink="/">Retour à l'accueil</a>
+    </div>
+  </footer>
+</main>

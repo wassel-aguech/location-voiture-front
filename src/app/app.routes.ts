@@ -9,6 +9,7 @@ import { authGuard } from './auth/auth.guard';
 import { roleGuard } from './auth/role.guard';
 import { ClientDashboardComponent } from './client-dashboard/client-dashboard.component';
 import { AgencyDashboardComponent } from './agency-dashboard/agency-dashboard.component';
+import { AdminDashboardComponent } from './admin/admin-dashboard.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -27,6 +28,11 @@ export const routes: Routes = [
     path: 'agence',
     component: AgencyDashboardComponent,
     canActivate: [authGuard, roleGuard(['AGENCY'])]
+  },
+  {
+    path: 'admin',
+    component: AdminDashboardComponent,
+    canActivate: [authGuard, roleGuard(['ADMIN'])]
   },
   { path: '**', redirectTo: '' }
 ];

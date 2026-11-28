@@ -23,6 +23,10 @@ export class ReservationService {
     return this.http.get<Reservation[]>(`${this.apiUrl}/agency`);
   }
 
+  adminAll(): Observable<Reservation[]> {
+    return this.http.get<Reservation[]>(`${this.apiUrl}/admin/all`);
+  }
+
   get(id: number): Observable<Reservation> {
     return this.http.get<Reservation>(`${this.apiUrl}/${id}`);
   }

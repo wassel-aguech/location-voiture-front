@@ -135,6 +135,7 @@ export class RechercheComponent implements OnInit {
 
   dashboardLink(): string {
     const role = this.auth.currentUser()?.role;
+    if (role === 'ADMIN') return '/admin';
     if (role === 'AGENCY') return '/agence';
     if (role === 'CLIENT') return '/client';
     return '/';

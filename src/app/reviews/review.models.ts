@@ -24,3 +24,15 @@ export interface VehicleRating {
   averageRating: number;
   reviewCount: number;
 }
+
+export interface AdminReview {
+  id: number;
+  vehicleId: number;
+  vehicleLabel: string;
+  userId: number;
+  userName: string;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+  updatedAt: string;
+}

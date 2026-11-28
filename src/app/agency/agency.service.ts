@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, catchError, of, throwError } from 'rxjs';
 import { API_URL } from '../core/api.config';
-import { Agency, AgencyRequest } from './agency.models';
+import { Agency, AgencyRequest, AgencyStatus } from './agency.models';
 
 @Injectable({ providedIn: 'root' })
 export class AgencyService {
@@ -32,5 +32,15 @@ export class AgencyService {
 
   update(request: AgencyRequest): Observable<Agency> {
     return this.http.put<Agency>(`${this.apiUrl}/me`, request);
+  }
+
+  adminList(): Observable<Agency[]> {
+    return this.http.get<Agency[]>(`${this.apiUrl}/admin/all`);
+  }
+
+  updateStatus(id: number, status: AgencyStatus): Observable<Agency> {
+    return this.http.patch<Agency>(`${this.apiUrl}/${id}/status`, {}, {
+      params: { status }
+    });
   }
 }
