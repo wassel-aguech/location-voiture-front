@@ -2,6 +2,8 @@ import { Routes } from '@angular/router';
 import { HomeComponent } from './home/home.component';
 import { RechercheComponent } from './search/recherche.component';
 import { ReservationComponent } from './reservation/reservation.component';
+import { VehicleDetailComponent } from './vehicle-detail/vehicle-detail.component';
+import { ProfileComponent } from './profile/profile.component';
 import { AuthComponent } from './auth/auth.component';
 import { authGuard } from './auth/auth.guard';
 import { roleGuard } from './auth/role.guard';
@@ -11,9 +13,11 @@ import { AgencyDashboardComponent } from './agency-dashboard/agency-dashboard.co
 export const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'recherche', component: RechercheComponent },
+  { path: 'vehicule/:id', component: VehicleDetailComponent },
   { path: 'reservation', component: ReservationComponent, canActivate: [authGuard] },
   { path: 'connexion', component: AuthComponent },
   { path: 'inscription', component: AuthComponent },
+  { path: 'profil', component: ProfileComponent, canActivate: [authGuard] },
   {
     path: 'client',
     component: ClientDashboardComponent,

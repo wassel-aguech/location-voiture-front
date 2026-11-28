@@ -55,6 +55,21 @@ export class AuthService {
     return this.currentUser()?.role === role;
   }
 
+  updateCurrentUser(partial: Partial<AuthUser>): void {
+    const current = this.currentUser();
+    if (!current) {
+      return;
+    }
+    const updated = { ...current, ...partial };
+    this.currentUser.set(updated);
+    if (isPlatformBrowser(this.platformId)) {
+      const token = localStorage.getItem(this.tokenKey);
+      if (token) {
+        localStorage.setItem(this.userKey, JSON.stringify({ ...updated, token }));
+      }
+    }
+  }
+
   private saveSession(response: AuthResponse): void {
     if (isPlatformBrowser(this.platformId)) {
       localStorage.setItem(this.tokenKey, response.token);

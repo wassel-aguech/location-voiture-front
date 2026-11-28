@@ -1,0 +1,113 @@
+<main class="profile-page">
+  <header class="profile-header">
+    <div class="container header-inner">
+      <a routerLink="/" class="brand" aria-label="Driveo accueil">
+        <span class="brand-mark"><span></span><span></span></span>
+        <span>driveo<span class="brand-dot">.</span></span>
+      </a>
+      <div class="header-links">
+        <a routerLink="/recherche">Trouver une voiture</a>
+        <a [routerLink]="dashboardLink()">Mon espace</a>
+        <button type="button" (click)="logout()">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="profile-hero">
+    <div class="container">
+      <p class="eyebrow"><span></span> Votre compte</p>
+      <h1>Profil et <em>sécurité.</em></h1>
+      <p class="intro">Mettez à jour vos coordonnées et gardez le contrôle de votre mot de passe.</p>
+    </div>
+  </section>
+
+  <section class="container profile-content">
+    <p class="feedback feedback--error" *ngIf="loadError">{{ loadError }}</p>
+    <p class="feedback feedback--loading" *ngIf="loading">Chargement de votre profil…</p>
+
+    <div class="profile-grid" *ngIf="!loading && profile">
+      <section class="card">
+        <div class="card-heading">
+          <span class="card-number">01</span>
+          <div>
+            <h2>Informations personnelles</h2>
+            <p>Ces informations apparaissent sur vos réservations et vos avis.</p>
+          </div>
+        </div>
+
+        <p class="feedback feedback--error" *ngIf="profileError">{{ profileError }}</p>
+        <p class="feedback feedback--success" *ngIf="profileSuccess">{{ profileSuccess }}</p>
+
+        <form (submit)="$event.preventDefault(); saveProfile()">
+          <label class="field">
+            <span>Nom complet</span>
+            <input type="text" name="fullName" maxlength="120" [(ngModel)]="profileForm.fullName" required />
+          </label>
+          <label class="field">
+            <span>Adresse email</span>
+            <input type="email" [value]="profile.email" disabled />
+            <small>L'adresse email ne peut pas être modifiée.</small>
+          </label>
+          <label class="field">
+            <span>Téléphone</span>
+            <input type="tel" name="phone" maxlength="40" placeholder="+216 22 000 000" [(ngModel)]="profileForm.phone" />
+          </label>
+          <button class="button button--dark" type="submit" [disabled]="savingProfile">
+            {{ savingProfile ? 'Enregistrement…' : 'Enregistrer les modifications' }}
+          </button>
+        </form>
+      </section>
+
+      <div class="side-column">
+        <section class="card card--account">
+          <div class="account-top">
+            <div class="avatar">{{ initials() }}</div>
+            <div>
+              <strong>{{ profile.fullName }}</strong>
+              <span class="role">{{ roleLabel() }}</span>
+            </div>
+          </div>
+          <div class="account-meta">
+            <div><span>Membre depuis</span><strong>{{ formatDate(profile.createdAt) }}</strong></div>
+            <div><span>Identifiant</span><strong>#{{ profile.id }}</strong></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-heading">
+            <span class="card-number">02</span>
+            <div>
+              <h2>Mot de passe</h2>
+              <p>Utilisez au moins 6 caractères, avec un mélange de lettres et de chiffres.</p>
+            </div>
+          </div>
+
+          <p class="feedback feedback--error" *ngIf="passwordError">{{ passwordError }}</p>
+          <p class="feedback feedback--success" *ngIf="passwordSuccess">{{ passwordSuccess }}</p>
+
+          <form (submit)="$event.preventDefault(); changePassword()">
+            <label class="field">
+              <span>Mot de passe actuel</span>
+              <input type="password" name="currentPassword" autocomplete="current-password" [(ngModel)]="passwordForm.currentPassword" required />
+            </label>
+            <label class="field">
+              <span>Nouveau mot de passe</span>
+              <input type="password" name="newPassword" autocomplete="new-password" [(ngModel)]="passwordForm.newPassword" required />
+            </label>
+            <label class="field">
+              <span>Confirmer le nouveau mot de passe</span>
+              <input type="password" name="confirmPassword" autocomplete="new-password" [(ngModel)]="passwordForm.confirmPassword" required />
+            </label>
+            <button class="button button--dark" type="submit" [disabled]="savingPassword">
+              {{ savingPassword ? 'Modification…' : 'Modifier mon mot de passe' }}
+            </button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <footer class="profile-footer">
+    <div class="container"><span>© 2026 Driveo. Tous droits réservés.</span><a routerLink="/">Retour à l'accueil</a></div>
+  </footer>
+</main>
