@@ -40,9 +40,13 @@ Toutes les requêtes passent par la gateway. Le jeton JWT est ajouté automatiqu
 | --- | --- |
 | `src/app/home` | Page d'accueil publique |
 | `src/app/search` | Recherche et filtres de véhicules |
+| `src/app/vehicle-detail` | Fiche véhicule, favoris et avis |
 | `src/app/reservation` | Tunnel de réservation |
 | `src/app/auth` | Connexion, inscription, guards, interceptor |
-| `src/app/client-dashboard` | Espace client et notifications |
+| `src/app/profile` | Profil et changement de mot de passe |
+| `src/app/client-dashboard` | Espace client, favoris et notifications |
 | `src/app/agency-dashboard` | Espace agence, flotte, réservations, notifications |
+| `src/app/favorites` | Service et modèles de favoris |
+| `src/app/reviews` | Service et modèles d'avis |
 | `src/app/notifications` | Service et modèles de notifications |
 | `src/app/vehicle`, `src/app/agency` | Modèles et services métier |
