@@ -46,6 +46,8 @@ Toutes les requêtes passent par la gateway. Le jeton JWT est ajouté automatiqu
 | `src/app/profile` | Profil et changement de mot de passe |
 | `src/app/client-dashboard` | Espace client, favoris et notifications |
 | `src/app/agency-dashboard` | Espace agence, flotte, réservations, notifications |
+| `src/app/admin` | Espace administrateur: comptes, agences, réservations, avis |
+| `src/app/users` | Service d'administration des comptes |
 | `src/app/favorites` | Service et modèles de favoris |
 | `src/app/reviews` | Service et modèles d'avis |
 | `src/app/notifications` | Service et modèles de notifications |
