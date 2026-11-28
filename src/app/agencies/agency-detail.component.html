@@ -1,0 +1,117 @@
+<main class="agency-page">
+  <header class="page-header">
+    <div class="container header-inner">
+      <a routerLink="/" class="brand" aria-label="Driveo accueil">
+        <span class="brand-mark"><span></span><span></span></span>
+        <span>driveo<span class="brand-dot">.</span></span>
+      </a>
+      <div class="header-links">
+        <a routerLink="/recherche">Toute la flotte</a>
+        <a routerLink="/agences" class="active">Agences</a>
+        <a *ngIf="auth.isAuthenticated()" [routerLink]="dashboardLink()">Mon espace</a>
+        <a *ngIf="auth.isAuthenticated()" routerLink="/profil">Mon profil</a>
+        <button *ngIf="auth.isAuthenticated()" type="button" (click)="logout()">Déconnexion</button>
+        <a *ngIf="!auth.isAuthenticated()" routerLink="/connexion">Se connecter</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="container detail-content">
+    <a routerLink="/agences" class="back-link">← Toutes les agences</a>
+
+    <p class="feedback feedback--error" *ngIf="errorMessage">{{ errorMessage }}</p>
+    <p class="feedback feedback--loading" *ngIf="loading">Chargement de l'agence…</p>
+
+    <ng-container *ngIf="!loading && agency">
+      <div class="agency-hero">
+        <div class="hero-main">
+          <div class="agency-monogram">{{ initials(agency.name) }}</div>
+          <div>
+            <p class="eyebrow"><span></span> Agence partenaire</p>
+            <h1>{{ agency.name }}</h1>
+            <p class="location">
+              ⌖ {{ agency.city }}
+              <span *ngIf="agency.address"> · {{ agency.address }}</span>
+            </p>
+            <span class="status" [class.status--suspended]="isSuspended">
+              {{ isSuspended ? 'Temporairement suspendue' : 'Agence active' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="hero-stats">
+          <div><strong>{{ vehicles.length }}</strong><span>véhicule{{ vehicles.length > 1 ? 's' : '' }} disponible{{ vehicles.length > 1 ? 's' : '' }}</span></div>
+          <div><strong>{{ minPrice !== null ? (minPrice | number:'1.0-0') + ' DT' : '—' }}</strong><span>à partir de / jour</span></div>
+        </div>
+      </div>
+
+      <div class="agency-body">
+        <div class="agency-story">
+          <h2>À propos de l'agence</h2>
+          <p>{{ agency.description || 'Cette agence fait partie du réseau Driveo et met sa flotte à votre disposition pour vos déplacements.' }}</p>
+
+          <div class="contact-row">
+            <a *ngIf="agency.phone" [href]="'tel:' + agency.phone">☎ {{ agency.phone }}</a>
+            <a *ngIf="agency.email" [href]="'mailto:' + agency.email">✉ {{ agency.email }}</a>
+            <span *ngIf="!agency.phone && !agency.email">Contact via la plateforme Driveo</span>
+          </div>
+        </div>
+
+        <aside class="agency-facts">
+          <div><span>Ville</span><strong>{{ agency.city }}</strong></div>
+          <div><span>Adresse</span><strong>{{ agency.address || 'Non renseignée' }}</strong></div>
+          <div><span>Membre depuis</span><strong>{{ memberSince() }}</strong></div>
+          <div><span>Référence</span><strong>#{{ agency.id }}</strong></div>
+        </aside>
+      </div>
+
+      <p class="notice" *ngIf="isSuspended">
+        Cette agence est temporairement suspendue. Sa flotte n'est pas disponible à la réservation pour le moment.
+      </p>
+
+      <section class="fleet-section" *ngIf="!isSuspended">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow"><span></span> La flotte</p>
+            <h2>Les véhicules de {{ agency.name }}</h2>
+          </div>
+          <a routerLink="/recherche" class="ghost-link">Voir toute la flotte <span>↗</span></a>
+        </div>
+
+        <div class="vehicle-grid" *ngIf="vehicles.length > 0">
+          <article class="vehicle-card" *ngFor="let vehicle of vehicles">
+            <a [routerLink]="['/vehicule', vehicle.id]" class="vehicle-visual">
+              <img [src]="imageFor(vehicle)" [alt]="vehicle.label" appImageFallback />
+              <span class="vehicle-category">{{ categoryLabel(vehicle) }}</span>
+            </a>
+            <div class="vehicle-body">
+              <h3><a [routerLink]="['/vehicule', vehicle.id]">{{ vehicle.label }}</a></h3>
+              <p class="vehicle-specs">
+                {{ vehicle.productionYear }} · {{ vehicle.seats }} places ·
+                {{ transmissionLabel(vehicle) }} · {{ fuelLabel(vehicle) }}
+              </p>
+              <div class="vehicle-footer">
+                <p><strong>{{ vehicle.dailyPrice | number:'1.0-0' }} DT</strong><small> / jour</small></p>
+                <a [routerLink]="['/vehicule', vehicle.id]" class="reserve-link">Détails <span>↗</span></a>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="empty-state" *ngIf="vehicles.length === 0">
+          <span aria-hidden="true">◷</span>
+          <h3>Aucun véhicule disponible.</h3>
+          <p>Cette agence n'a pas de véhicule disponible à la réservation pour le moment.</p>
+          <a routerLink="/recherche" class="button button--dark">Explorer les autres véhicules</a>
+        </div>
+      </section>
+    </ng-container>
+  </section>
+
+  <footer class="page-footer">
+    <div class="container">
+      <span>© 2026 Driveo. Tous droits réservés.</span>
+      <a routerLink="/recherche">Explorer la flotte</a>
+    </div>
+  </footer>
+</main>

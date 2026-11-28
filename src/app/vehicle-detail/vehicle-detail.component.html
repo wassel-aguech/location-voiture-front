@@ -7,6 +7,7 @@
       </a>
       <div class="header-links">
         <a routerLink="/recherche">Toute la flotte</a>
+        <a routerLink="/agences">Agences</a>
         <a *ngIf="auth.isAuthenticated()" [routerLink]="dashboardLink()">Mon espace</a>
         <a *ngIf="auth.isAuthenticated()" routerLink="/profil">Mon profil</a>
         <button *ngIf="auth.isAuthenticated()" type="button" (click)="logout()">Déconnexion</button>
@@ -37,7 +38,7 @@
         </div>
 
         <div class="vehicle-info">
-          <p class="eyebrow"><span></span> {{ vehicle.agencyName }} · {{ vehicle.city }}</p>
+          <p class="eyebrow"><span></span> <a [routerLink]="['/agences', vehicle.agencyId]" class="agency-link">{{ vehicle.agencyName }}</a> · {{ vehicle.city }}</p>
           <h1>{{ vehicle.label }}</h1>
           <div class="rating-row">
             <span class="stars">{{ ratingText(summary.averageRating) }}</span>

@@ -49,6 +49,7 @@ export interface VehicleFilters {
   transmission?: Transmission;
   fuel?: FuelType;
   maxPrice?: number;
+  agencyId?: number;
 }
 
 export const CATEGORY_LABELS: Record<VehicleCategory, string> = {

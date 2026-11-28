@@ -4,6 +4,8 @@ import { RechercheComponent } from './search/recherche.component';
 import { ReservationComponent } from './reservation/reservation.component';
 import { VehicleDetailComponent } from './vehicle-detail/vehicle-detail.component';
 import { ProfileComponent } from './profile/profile.component';
+import { AgencyListComponent } from './agencies/agency-list.component';
+import { AgencyDetailComponent } from './agencies/agency-detail.component';
 import { AuthComponent } from './auth/auth.component';
 import { authGuard } from './auth/auth.guard';
 import { roleGuard } from './auth/role.guard';
@@ -15,6 +17,8 @@ export const routes: Routes = [
   { path: '', component: HomeComponent },
   { path: 'recherche', component: RechercheComponent },
   { path: 'vehicule/:id', component: VehicleDetailComponent },
+  { path: 'agences', component: AgencyListComponent },
+  { path: 'agences/:id', component: AgencyDetailComponent },
   { path: 'reservation', component: ReservationComponent, canActivate: [authGuard] },
   { path: 'connexion', component: AuthComponent },
   { path: 'inscription', component: AuthComponent },

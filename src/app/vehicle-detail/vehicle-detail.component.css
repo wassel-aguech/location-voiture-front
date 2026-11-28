@@ -39,6 +39,7 @@
 .review-count { color: #69737b; font-size: 11px; }
 .review-link { margin-left: 6px; color: #17212b; font-size: 11px; font-weight: 700; text-decoration: underline; }
 .review-link:hover { color: #e85c32; }
+.eyebrow .agency-link:hover { color: #e85c32; text-decoration: underline; }
 .description { margin: 24px 0 0; color: #69737b; font-size: 14px; line-height: 1.7; }
 .specs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin-top: 28px; background: #e3e1da; border: 1px solid #e3e1da; }
 .specs-grid div { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; background: #fffdfa; }

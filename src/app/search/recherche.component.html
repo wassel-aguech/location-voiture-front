@@ -4,6 +4,8 @@
       <div class="search-topbar">
         <a routerLink="/" class="back-link">← Retour à l'accueil</a>
         <div class="topbar-links" *ngIf="auth.isAuthenticated(); else guestLinks">
+          <a routerLink="/agences">Agences</a>
+          <span class="topbar-separator">·</span>
           <a [routerLink]="dashboardLink()">Mon espace</a>
           <span class="topbar-separator">·</span>
           <a routerLink="/profil">Mon profil</a>
@@ -11,7 +13,11 @@
           <button type="button" (click)="logout()">Déconnexion</button>
         </div>
         <ng-template #guestLinks>
-          <div class="topbar-links"><a routerLink="/connexion">Se connecter</a></div>
+          <div class="topbar-links">
+            <a routerLink="/agences">Agences</a>
+            <span class="topbar-separator">·</span>
+            <a routerLink="/connexion">Se connecter</a>
+          </div>
         </ng-template>
       </div>
       <p class="eyebrow"><span></span> Trouvez votre prochaine voiture</p>
@@ -77,7 +83,7 @@
           <div class="vehicle-heading">
             <div>
               <h2><a [routerLink]="['/vehicule', vehicle.id]">{{ vehicle.label }}</a></h2>
-              <p class="location">⌖ {{ vehicle.city }} · {{ vehicle.agencyName }}</p>
+              <p class="location">⌖ {{ vehicle.city }} · <a [routerLink]="['/agences', vehicle.agencyId]" class="agency-inline">{{ vehicle.agencyName }}</a></p>
               <span class="rating" *ngIf="ratingFor(vehicle) as rating">
                 ★ {{ rating.averageRating | number:'1.1-1' }} <small>({{ rating.reviewCount }} avis)</small>
               </span>

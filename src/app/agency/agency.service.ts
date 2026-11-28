@@ -26,6 +26,10 @@ export class AgencyService {
     });
   }
 
+  get(id: number): Observable<Agency> {
+    return this.http.get<Agency>(`${this.apiUrl}/${id}`);
+  }
+
   create(request: AgencyRequest): Observable<Agency> {
     return this.http.post<Agency>(this.apiUrl, request);
   }
