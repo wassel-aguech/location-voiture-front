@@ -1,6 +1,6 @@
 # Driveo · Frontend
 
-Application Angular 20 avec rendu serveur pour la plateforme de location de voitures Driveo.
+Application Angular 17 avec rendu serveur pour la plateforme de location de voitures Driveo.
 
 ## Prérequis
 
@@ -34,12 +34,29 @@ export const API_URL = 'http://localhost:8080/api';
 
 Toutes les requêtes passent par la gateway. Le jeton JWT est ajouté automatiquement par `src/app/auth/auth.interceptor.ts`.
 
+## Pages
+
+| Route | Accès | Contenu |
+| --- | --- | --- |
+| `/` | public | Accueil et vitrine de la flotte |
+| `/recherche` | public | Recherche et filtres de véhicules |
+| `/vehicule/:id` | public | Fiche véhicule, favoris et avis |
+| `/agences` | public | Annuaire des agences partenaires |
+| `/agences/:id` | public | Fiche agence et flotte associée |
+| `/connexion`, `/inscription` | public | Authentification |
+| `/reservation` | authentifié | Tunnel de réservation |
+| `/client` | client | Espace client |
+| `/agence` | agence | Espace agence |
+| `/admin` | admin | Espace administrateur |
+| `/profil` | authentifié | Profil et mot de passe |
+
 ## Organisation
 
 | Dossier | Contenu |
 | --- | --- |
 | `src/app/home` | Page d'accueil publique |
 | `src/app/search` | Recherche et filtres de véhicules |
+| `src/app/agencies` | Annuaire public des agences et fiche détaillée |
 | `src/app/vehicle-detail` | Fiche véhicule, favoris et avis |
 | `src/app/reservation` | Tunnel de réservation |
 | `src/app/auth` | Connexion, inscription, guards, interceptor |
