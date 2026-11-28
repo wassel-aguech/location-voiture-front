@@ -1,0 +1,170 @@
+<main class="detail-page">
+  <header class="detail-header">
+    <div class="container header-inner">
+      <a routerLink="/" class="brand" aria-label="Driveo accueil">
+        <span class="brand-mark"><span></span><span></span></span>
+        <span>driveo<span class="brand-dot">.</span></span>
+      </a>
+      <div class="header-links">
+        <a routerLink="/recherche">Toute la flotte</a>
+        <a *ngIf="auth.isAuthenticated()" [routerLink]="dashboardLink()">Mon espace</a>
+        <a *ngIf="auth.isAuthenticated()" routerLink="/profil">Mon profil</a>
+        <button *ngIf="auth.isAuthenticated()" type="button" (click)="logout()">Déconnexion</button>
+        <a *ngIf="!auth.isAuthenticated()" routerLink="/connexion">Se connecter</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="container detail-content">
+    <a routerLink="/recherche" class="back-link">← Retour à la flotte</a>
+
+    <p class="feedback feedback--error" *ngIf="errorMessage">{{ errorMessage }}</p>
+    <p class="feedback feedback--loading" *ngIf="loading">Chargement du véhicule…</p>
+
+    <ng-container *ngIf="!loading && vehicle">
+      <div class="vehicle-layout">
+        <div class="vehicle-visual">
+          <img [src]="imageFor(vehicle)" [alt]="vehicle.label" appImageFallback />
+          <span class="vehicle-category">{{ categoryLabel(vehicle) }}</span>
+          <button
+            class="favorite"
+            type="button"
+            [class.favorite--active]="isFavorite"
+            [attr.aria-label]="isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+            (click)="toggleFavorite()">
+            {{ isFavorite ? '♥' : '♡' }}
+          </button>
+        </div>
+
+        <div class="vehicle-info">
+          <p class="eyebrow"><span></span> {{ vehicle.agencyName }} · {{ vehicle.city }}</p>
+          <h1>{{ vehicle.label }}</h1>
+          <div class="rating-row">
+            <span class="stars">{{ ratingText(summary.averageRating) }}</span>
+            <strong>{{ summary.averageRating | number:'1.1-1' }}</strong>
+            <span class="review-count">{{ summary.reviewCount }} avis</span>
+            <a href="#avis" class="review-link">Lire les avis</a>
+          </div>
+
+          <p class="description">{{ vehicle.description || 'Un véhicule sélectionné par une agence de confiance Driveo.' }}</p>
+
+          <div class="specs-grid">
+            <div><span>Année</span><strong>{{ vehicle.productionYear }}</strong></div>
+            <div><span>Places</span><strong>{{ vehicle.seats }}</strong></div>
+            <div><span>Portes</span><strong>{{ vehicle.doors }}</strong></div>
+            <div><span>Boîte</span><strong>{{ transmissionLabel(vehicle) }}</strong></div>
+            <div><span>Carburant</span><strong>{{ fuelLabel(vehicle) }}</strong></div>
+            <div><span>Agence</span><strong>{{ vehicle.agencyCity }}</strong></div>
+          </div>
+
+          <div class="booking-row">
+            <p><strong>{{ vehicle.dailyPrice | number:'1.0-0' }} DT</strong><small> / jour</small></p>
+            <a *ngIf="isClient" class="button button--accent" [routerLink]="['/reservation']" [queryParams]="{ vehicleId: vehicle.id }">
+              Réserver ce véhicule <span>↗</span>
+            </a>
+            <a *ngIf="!auth.isAuthenticated()" class="button button--accent" routerLink="/connexion">
+              Se connecter pour réserver <span>↗</span>
+            </a>
+            <span *ngIf="auth.isAuthenticated() && !isClient" class="agency-note">
+              Seuls les clients peuvent réserver un véhicule.
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <section class="reviews-section" id="avis">
+        <div class="reviews-heading">
+          <div>
+            <p class="eyebrow"><span></span> Retours de voyageurs</p>
+            <h2>Avis sur ce véhicule</h2>
+          </div>
+          <div class="reviews-score">
+            <strong>{{ summary.averageRating | number:'1.1-1' }}</strong>
+            <span class="stars">{{ ratingText(summary.averageRating) }}</span>
+            <small>{{ summary.reviewCount }} avis vérifié{{ summary.reviewCount > 1 ? 's' : '' }}</small>
+          </div>
+        </div>
+
+        <div class="reviews-layout">
+          <div class="reviews-list">
+            <p class="feedback feedback--loading" *ngIf="reviewsLoading">Chargement des avis…</p>
+
+            <div class="empty-state" *ngIf="!reviewsLoading && reviews.length === 0">
+              <span aria-hidden="true">☆</span>
+              <h3>Aucun avis pour le moment.</h3>
+              <p>Ce véhicule n'a pas encore été noté. Soyez le premier à partager votre expérience.</p>
+            </div>
+
+            <article class="review-card" *ngFor="let review of reviews">
+              <div class="review-top">
+                <div>
+                  <strong>{{ review.userName }}</strong>
+                  <span class="review-stars">{{ ratingText(review.rating) }}</span>
+                </div>
+                <time>{{ formatDate(review.createdAt) }}</time>
+              </div>
+              <p *ngIf="review.comment">{{ review.comment }}</p>
+            </article>
+          </div>
+
+          <aside class="review-form-card" *ngIf="isClient">
+            <h3>{{ myReview ? 'Modifier votre avis' : 'Partagez votre expérience' }}</h3>
+            <p class="form-intro">
+              {{ myReview
+                ? 'Vous pouvez ajuster votre note et votre commentaire à tout moment.'
+                : 'Votre retour aide les prochains voyageurs à choisir le bon véhicule.' }}
+            </p>
+
+            <p class="feedback feedback--error" *ngIf="reviewError">{{ reviewError }}</p>
+            <p class="feedback feedback--success" *ngIf="reviewSuccess">{{ reviewSuccess }}</p>
+
+            <form (submit)="$event.preventDefault(); submitReview()">
+              <span class="field-label">Votre note</span>
+              <div class="star-picker" role="radiogroup" aria-label="Note du véhicule">
+                <button
+                  *ngFor="let star of stars"
+                  type="button"
+                  [class.star--active]="star <= reviewForm.rating"
+                  [attr.aria-label]="star + ' étoile' + (star > 1 ? 's' : '')"
+                  (click)="reviewForm.rating = star">★</button>
+              </div>
+
+              <label class="field">
+                <span>Votre commentaire</span>
+                <textarea
+                  name="comment"
+                  rows="4"
+                  maxlength="1000"
+                  placeholder="Propreté, confort, accueil de l'agence…"
+                  [(ngModel)]="reviewForm.comment"></textarea>
+              </label>
+
+              <button class="button button--dark" type="submit" [disabled]="submittingReview">
+                {{ submittingReview ? 'Enregistrement…' : (myReview ? 'Mettre à jour mon avis' : 'Publier mon avis') }}
+              </button>
+              <button
+                *ngIf="myReview"
+                class="delete-review"
+                type="button"
+                [disabled]="deletingReview"
+                (click)="deleteReview()">
+                {{ deletingReview ? 'Suppression…' : 'Supprimer mon avis' }}
+              </button>
+            </form>
+          </aside>
+
+          <aside class="review-login-card" *ngIf="!isClient">
+            <h3>Un avis à partager ?</h3>
+            <p *ngIf="!auth.isAuthenticated()">Connectez-vous avec un compte client pour noter ce véhicule après votre location.</p>
+            <p *ngIf="auth.isAuthenticated()">Seuls les comptes clients peuvent publier un avis sur un véhicule.</p>
+            <a *ngIf="!auth.isAuthenticated()" class="button button--dark" routerLink="/connexion">Se connecter <span>↗</span></a>
+          </aside>
+        </div>
+      </section>
+    </ng-container>
+  </section>
+
+  <footer class="detail-footer">
+    <div class="container"><span>© 2026 Driveo. Tous droits réservés.</span><a routerLink="/">Retour à l'accueil</a></div>
+  </footer>
+</main>

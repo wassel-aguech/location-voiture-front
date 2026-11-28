@@ -5,6 +5,9 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { readErrorMessage } from '../core/api.config';
 import { ImageFallbackDirective } from '../core/image-fallback.directive';
+import { FavoriteService } from '../favorites/favorite.service';
+import { VehicleRating } from '../reviews/review.models';
+import { ReviewService } from '../reviews/review.service';
 import {
   CATEGORY_LABELS,
   DEFAULT_VEHICLE_IMAGE,
@@ -39,6 +42,7 @@ export class RechercheComponent implements OnInit {
   ];
 
   vehicles: Vehicle[] = [];
+  ratings: Record<number, VehicleRating> = {};
   selectedCategory: VehicleCategory | 'ALL' = 'ALL';
   city = '';
   maxPrice: number | null = null;
@@ -47,6 +51,8 @@ export class RechercheComponent implements OnInit {
 
   constructor(
     private readonly vehicleService: VehicleService,
+    private readonly reviewService: ReviewService,
+    private readonly favoriteService: FavoriteService,
     private readonly router: Router,
     auth: AuthService,
     @Inject(PLATFORM_ID) private readonly platformId: object
@@ -57,6 +63,7 @@ export class RechercheComponent implements OnInit {
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
       this.loadVehicles();
+      this.favoriteService.load();
     }
   }
 
@@ -77,6 +84,7 @@ export class RechercheComponent implements OnInit {
       next: vehicles => {
         this.vehicles = vehicles;
         this.loading = false;
+        this.loadRatings();
       },
       error: error => {
         this.vehicles = [];
@@ -109,6 +117,22 @@ export class RechercheComponent implements OnInit {
     return vehicle.imageUrl || DEFAULT_VEHICLE_IMAGE;
   }
 
+  ratingFor(vehicle: Vehicle): VehicleRating | null {
+    return this.ratings[vehicle.id] ?? null;
+  }
+
+  isFavorite(vehicle: Vehicle): boolean {
+    return this.favoriteService.isFavorite(vehicle.id);
+  }
+
+  toggleFavorite(vehicle: Vehicle): void {
+    if (!this.auth.isAuthenticated()) {
+      this.router.navigate(['/connexion']);
+      return;
+    }
+    this.favoriteService.toggle(vehicle.id);
+  }
+
   dashboardLink(): string {
     const role = this.auth.currentUser()?.role;
     if (role === 'AGENCY') return '/agence';
@@ -117,7 +141,22 @@ export class RechercheComponent implements OnInit {
   }
 
   logout(): void {
+    this.favoriteService.clear();
     this.auth.logout();
     this.router.navigate(['/']);
+  }
+
+  private loadRatings(): void {
+    this.reviewService.ratings().subscribe({
+      next: ratings => {
+        this.ratings = ratings.reduce<Record<number, VehicleRating>>((acc, rating) => {
+          acc[rating.vehicleId] = rating;
+          return acc;
+        }, {});
+      },
+      error: () => {
+        this.ratings = {};
+      }
+    });
   }
 }

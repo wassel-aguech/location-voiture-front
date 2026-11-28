@@ -6,6 +6,8 @@
         <div class="topbar-links" *ngIf="auth.isAuthenticated(); else guestLinks">
           <a [routerLink]="dashboardLink()">Mon espace</a>
           <span class="topbar-separator">·</span>
+          <a routerLink="/profil">Mon profil</a>
+          <span class="topbar-separator">·</span>
           <button type="button" (click)="logout()">Déconnexion</button>
         </div>
         <ng-template #guestLinks>
@@ -62,13 +64,23 @@
         <div class="vehicle-image">
           <img [src]="imageFor(vehicle)" [alt]="vehicle.label" appImageFallback />
           <span class="vehicle-category">{{ categoryLabel(vehicle) }}</span>
-          <button class="favorite" type="button" aria-label="Ajouter aux favoris">♡</button>
+          <button
+            class="favorite"
+            type="button"
+            [class.favorite--active]="isFavorite(vehicle)"
+            [attr.aria-label]="isFavorite(vehicle) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+            (click)="toggleFavorite(vehicle)">
+            {{ isFavorite(vehicle) ? '♥' : '♡' }}
+          </button>
         </div>
         <div class="vehicle-body">
           <div class="vehicle-heading">
             <div>
-              <h2>{{ vehicle.label }}</h2>
+              <h2><a [routerLink]="['/vehicule', vehicle.id]">{{ vehicle.label }}</a></h2>
               <p class="location">⌖ {{ vehicle.city }} · {{ vehicle.agencyName }}</p>
+              <span class="rating" *ngIf="ratingFor(vehicle) as rating">
+                ★ {{ rating.averageRating | number:'1.1-1' }} <small>({{ rating.reviewCount }} avis)</small>
+              </span>
             </div>
             <span class="year">{{ vehicle.productionYear }}</span>
           </div>
@@ -79,7 +91,10 @@
           </div>
           <div class="vehicle-footer">
             <p><strong>{{ vehicle.dailyPrice | number:'1.0-0' }} DT</strong><small> / jour</small></p>
-            <a routerLink="/reservation" [queryParams]="{ vehicleId: vehicle.id }" class="reserve-link">Réserver <span>↗</span></a>
+            <div class="vehicle-actions">
+              <a [routerLink]="['/vehicule', vehicle.id]" class="review-link-card">Avis</a>
+              <a routerLink="/reservation" [queryParams]="{ vehicleId: vehicle.id }" class="reserve-link">Réserver <span>↗</span></a>
+            </div>
           </div>
         </div>
       </article>

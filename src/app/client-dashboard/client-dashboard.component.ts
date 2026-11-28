@@ -1,11 +1,14 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { readErrorMessage } from '../core/api.config';
+import { FavoriteService } from '../favorites/favorite.service';
 import { AppNotification } from '../notifications/notification.models';
 import { NotificationService } from '../notifications/notification.service';
-import { DEFAULT_VEHICLE_IMAGE } from '../vehicle/vehicle.models';
+import { DEFAULT_VEHICLE_IMAGE, Vehicle } from '../vehicle/vehicle.models';
+import { VehicleService } from '../vehicle/vehicle.service';
 import { RESERVATION_STATUS_LABELS, Reservation, ReservationStatus } from '../reservation/reservation.models';
 import { ReservationService } from '../reservation/reservation.service';
 
@@ -27,9 +30,15 @@ export class ClientDashboardComponent implements OnInit {
   notificationsLoading = false;
   notificationError = '';
 
+  favoriteVehicles: Vehicle[] = [];
+  favoritesLoading = false;
+  favoriteError = '';
+
   constructor(
     private readonly reservationService: ReservationService,
     private readonly notificationService: NotificationService,
+    private readonly favoriteService: FavoriteService,
+    private readonly vehicleService: VehicleService,
     private readonly router: Router,
     auth: AuthService,
     @Inject(PLATFORM_ID) private readonly platformId: object
@@ -41,6 +50,7 @@ export class ClientDashboardComponent implements OnInit {
     if (isPlatformBrowser(this.platformId)) {
       this.loadReservations();
       this.loadNotifications();
+      this.loadFavorites();
     }
   }
 
@@ -117,6 +127,35 @@ export class ClientDashboardComponent implements OnInit {
     });
   }
 
+  loadFavorites(): void {
+    this.favoritesLoading = true;
+    this.favoriteError = '';
+    forkJoin({
+      favorites: this.favoriteService.list(),
+      vehicles: this.vehicleService.search({})
+    }).subscribe({
+      next: ({ favorites, vehicles }) => {
+        this.favoriteService.sync(favorites);
+        const ids = new Set(favorites.map(favorite => favorite.vehicleId));
+        this.favoriteVehicles = vehicles.filter(vehicle => ids.has(vehicle.id));
+        this.favoritesLoading = false;
+      },
+      error: error => {
+        this.favoritesLoading = false;
+        this.favoriteError = readErrorMessage(error, 'Impossible de charger vos favoris.');
+      }
+    });
+  }
+
+  removeFavorite(vehicle: Vehicle): void {
+    this.favoriteService.toggle(vehicle.id);
+    this.favoriteVehicles = this.favoriteVehicles.filter(item => item.id !== vehicle.id);
+  }
+
+  vehicleImage(vehicle: Vehicle): string {
+    return vehicle.imageUrl || DEFAULT_VEHICLE_IMAGE;
+  }
+
   markNotificationRead(notification: AppNotification): void {
     if (notification.read) {
       return;
@@ -180,6 +219,7 @@ export class ClientDashboardComponent implements OnInit {
   }
 
   logout(): void {
+    this.favoriteService.clear();
     this.auth.logout();
     this.router.navigate(['/']);
   }

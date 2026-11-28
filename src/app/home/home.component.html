@@ -94,7 +94,7 @@
         <div class="section-header"><div><p class="eyebrow"><span class="eyebrow-line"></span> Une flotte pour chaque histoire</p><h2>Vos prochaines <em>escapades.</em></h2></div><a class="underlined-link" routerLink="/recherche">Voir toute la flotte <span>↗</span></a></div>
         <div class="vehicle-grid">
           <article class="vehicle-card" *ngFor="let vehicle of vehicles">
-            <div class="vehicle-image"><img [src]="vehicle.image" [alt]="vehicle.name" /><span class="vehicle-category">{{ vehicle.category }}</span><button class="favorite" type="button" aria-label="Ajouter aux favoris">♡</button></div>
+            <div class="vehicle-image"><img [src]="vehicle.image" [alt]="vehicle.name" /><span class="vehicle-category">{{ vehicle.category }}</span></div>
             <div class="vehicle-content"><div class="vehicle-title"><h3>{{ vehicle.name }}</h3><p><strong>{{ vehicle.price }} DT</strong> / jour</p></div><div class="vehicle-specs"><span>♙ {{ vehicle.seats }} places</span><span>⇄ {{ vehicle.transmission }}</span><span>◉ {{ vehicle.fuel }}</span></div><a class="vehicle-link" routerLink="/recherche">Réserver ce véhicule <span>↗</span></a></div>
           </article>
         </div>

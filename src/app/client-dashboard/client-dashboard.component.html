@@ -4,6 +4,7 @@
       <a routerLink="/" class="brand"><span class="brand-mark"><span></span><span></span></span><span>driveo<span class="brand-dot">.</span></span></a>
       <div class="header-links">
         <a routerLink="/recherche" class="header-link">Trouver une voiture</a>
+        <a routerLink="/profil" class="header-link">Mon profil</a>
         <button type="button" class="header-logout" (click)="logout()">Déconnexion</button>
       </div>
     </div>
@@ -77,6 +78,43 @@
               (click)="cancel(reservation)">
               {{ cancellingId === reservation.id ? 'Annulation…' : 'Annuler la réservation' }}
             </button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="container favorites-section">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow"><span></span> Votre sélection</p>
+        <h2>Mes favoris</h2>
+      </div>
+      <a routerLink="/recherche" class="refresh-button">Explorer la flotte</a>
+    </div>
+
+    <p class="feedback feedback--error" *ngIf="favoriteError">{{ favoriteError }}</p>
+    <p class="feedback feedback--loading" *ngIf="favoritesLoading">Chargement de vos favoris…</p>
+
+    <div class="empty-state empty-state--compact" *ngIf="!favoritesLoading && !favoriteError && favoriteVehicles.length === 0">
+      <span aria-hidden="true">♡</span>
+      <h3>Aucun véhicule en favori.</h3>
+      <p>Ajoutez des véhicules à votre sélection depuis la flotte pour les retrouver ici.</p>
+      <a routerLink="/recherche" class="button button--dark">Découvrir la flotte <span>↗</span></a>
+    </div>
+
+    <div class="favorite-grid" *ngIf="!favoritesLoading && favoriteVehicles.length > 0">
+      <article class="favorite-card" *ngFor="let vehicle of favoriteVehicles">
+        <a [routerLink]="['/vehicule', vehicle.id]" class="favorite-visual">
+          <img [src]="vehicleImage(vehicle)" [alt]="vehicle.label" />
+          <span>{{ vehicle.city }}</span>
+        </a>
+        <div class="favorite-body">
+          <h3><a [routerLink]="['/vehicule', vehicle.id]">{{ vehicle.label }}</a></h3>
+          <p>{{ vehicle.agencyName }} · {{ vehicle.dailyPrice | number:'1.0-0' }} DT / jour</p>
+          <div class="favorite-actions">
+            <a [routerLink]="['/vehicule', vehicle.id]" class="ghost-link">Voir le véhicule <span>↗</span></a>
+            <button type="button" class="cancel-button" (click)="removeFavorite(vehicle)">Retirer</button>
           </div>
         </div>
       </article>
