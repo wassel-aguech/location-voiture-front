@@ -41,8 +41,8 @@ Toutes les requêtes passent par la gateway. Le jeton JWT est ajouté automatiqu
 | `/` | public | Accueil et vitrine de la flotte |
 | `/recherche` | public | Recherche, filtres et disponibilité par dates |
 | `/vehicule/:id` | public | Fiche véhicule, favoris et avis |
-| `/agences` | public | Annuaire des agences partenaires |
-| `/agences/:id` | public | Fiche agence et flotte associée |
+| `/agences` | public | Annuaire des agences, notes et flotte |
+| `/agences/:id` | public | Fiche agence, flotte et avis clients |
 | `/connexion`, `/inscription` | public | Authentification |
 | `/reservation` | authentifié | Tunnel de réservation, dates préremplies depuis la recherche |
 | `/client` | client | Espace client |
@@ -63,9 +63,9 @@ Toutes les requêtes passent par la gateway. Le jeton JWT est ajouté automatiqu
 | `src/app/profile` | Profil et changement de mot de passe |
 | `src/app/client-dashboard` | Espace client, favoris et notifications |
 | `src/app/agency-dashboard` | Espace agence, flotte, réservations, notifications |
-| `src/app/admin` | Espace administrateur: comptes, agences, réservations, avis |
+| `src/app/admin` | Espace administrateur: comptes, agences, réservations, avis véhicules et agences |
 | `src/app/users` | Service d'administration des comptes |
 | `src/app/favorites` | Service et modèles de favoris |
-| `src/app/reviews` | Service et modèles d'avis |
+| `src/app/reviews` | Services et modèles d'avis véhicules et agences |
 | `src/app/notifications` | Service et modèles de notifications |
 | `src/app/vehicle`, `src/app/agency` | Modèles et services métier |
