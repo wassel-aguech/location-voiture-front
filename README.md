@@ -42,15 +42,17 @@ Toutes les requêtes passent par la gateway. Le jeton JWT est ajouté automatiqu
 | `/recherche` | public | Recherche, filtres et disponibilité par dates |
 | `/vehicule/:id` | public | Fiche véhicule, favoris et avis |
 | `/agences` | public | Annuaire des agences, notes et flotte |
-| `/agences/:id` | public | Fiche agence, flotte et avis clients |
+| `/agences/:id` | public | Fiche agence, flotte avec vérification des disponibilités et avis clients |
 | `/connexion`, `/inscription` | public | Authentification |
-| `/reservation` | authentifié | Tunnel de réservation, dates préremplies depuis la recherche |
+| `/reservation` | authentifié | Tunnel de réservation, dates conservées depuis la recherche ou la fiche véhicule |
 | `/client` | client | Espace client |
 | `/agence` | agence | Espace agence |
 | `/admin` | admin | Espace administrateur |
 | `/profil` | authentifié | Profil et mot de passe |
 
 La recherche de l'accueil transmet `city`, `startDate` et `endDate` à `/recherche`, qui préremplit ses filtres et synchronise ces paramètres dans l'URL.
+
+Les dates choisies dans la recherche, sur la fiche d'une agence ou sur la fiche d'un véhicule sont conservées dans l'URL et reprises dans le tunnel de réservation. Un visiteur non connecté est redirigé vers la connexion, puis revient directement sur sa réservation avec les dates choisies.
 
 ## Organisation
 
