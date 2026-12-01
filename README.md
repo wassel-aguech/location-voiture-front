@@ -38,7 +38,7 @@ Toutes les requêtes passent par la gateway. Le jeton JWT est ajouté automatiqu
 
 | Route | Accès | Contenu |
 | --- | --- | --- |
-| `/` | public | Accueil et vitrine de la flotte |
+| `/` | public | Accueil, vitrine de la flotte et meilleures agences notées |
 | `/recherche` | public | Recherche, filtres et disponibilité par dates |
 | `/vehicule/:id` | public | Fiche véhicule, favoris et avis |
 | `/agences` | public | Annuaire des agences, notes et flotte |
