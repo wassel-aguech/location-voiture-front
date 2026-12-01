@@ -1,7 +1,7 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import { Agency } from '../agency/agency.models';
 import { AgencyService } from '../agency/agency.service';
@@ -20,6 +20,13 @@ interface AgencyCard {
   reviewCount: number;
 }
 
+type AgencySortValue = 'NAME_ASC' | 'RATING_DESC' | 'PRICE_ASC' | 'PRICE_DESC' | 'FLEET_DESC';
+
+interface AgencySortOption {
+  label: string;
+  value: AgencySortValue;
+}
+
 @Component({
   selector: 'app-agency-list',
   standalone: true,
@@ -29,18 +36,27 @@ interface AgencyCard {
 })
 export class AgencyListComponent implements OnInit {
   readonly auth: AuthService;
+  readonly sortOptions: AgencySortOption[] = [
+    { label: 'Nom (A-Z)', value: 'NAME_ASC' },
+    { label: 'Meilleure note', value: 'RATING_DESC' },
+    { label: 'Prix croissant', value: 'PRICE_ASC' },
+    { label: 'Prix décroissant', value: 'PRICE_DESC' },
+    { label: 'Flotte la plus large', value: 'FLEET_DESC' }
+  ];
 
   agencies: AgencyCard[] = [];
   loading = true;
   errorMessage = '';
   searchTerm = '';
   selectedCity = 'ALL';
+  sortBy: AgencySortValue = 'NAME_ASC';
 
   constructor(
     private readonly agencyService: AgencyService,
     private readonly agencyReviewService: AgencyReviewService,
     private readonly vehicleService: VehicleService,
     private readonly router: Router,
+    private readonly route: ActivatedRoute,
     auth: AuthService,
     @Inject(PLATFORM_ID) private readonly platformId: object
   ) {
@@ -49,6 +65,7 @@ export class AgencyListComponent implements OnInit {
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
+      this.sortBy = this.parseSort(this.route.snapshot.queryParamMap.get('sort'));
       this.load();
     }
   }
@@ -59,7 +76,7 @@ export class AgencyListComponent implements OnInit {
 
   get filteredAgencies(): AgencyCard[] {
     const term = this.searchTerm.trim().toLowerCase();
-    return this.agencies.filter(card => {
+    const filtered = this.agencies.filter(card => {
       if (this.selectedCity !== 'ALL' && card.agency.city !== this.selectedCity) {
         return false;
       }
@@ -70,6 +87,27 @@ export class AgencyListComponent implements OnInit {
         || card.agency.city.toLowerCase().includes(term)
         || (card.agency.description ?? '').toLowerCase().includes(term);
     });
+    return this.sortAgencies(filtered);
+  }
+
+  get sortHint(): string {
+    switch (this.sortBy) {
+      case 'RATING_DESC':
+        return 'Note moyenne décroissante, les agences sans avis en dernier.';
+      case 'PRICE_ASC':
+        return 'Tarif minimum de la flotte, du plus bas au plus élevé.';
+      case 'PRICE_DESC':
+        return 'Tarif minimum de la flotte, du plus élevé au plus bas.';
+      case 'FLEET_DESC':
+        return 'Agences avec le plus de véhicules disponibles.';
+      default:
+        return 'Agences classées par nom.';
+    }
+  }
+
+  changeSort(value: AgencySortValue): void {
+    this.sortBy = value;
+    this.syncQueryParams();
   }
 
   get totalVehicles(): number {
@@ -128,6 +166,47 @@ export class AgencyListComponent implements OnInit {
   resetFilters(): void {
     this.searchTerm = '';
     this.selectedCity = 'ALL';
+  }
+
+  private sortAgencies(cards: AgencyCard[]): AgencyCard[] {
+    const sorted = [...cards];
+    switch (this.sortBy) {
+      case 'RATING_DESC':
+        return sorted.sort((a, b) =>
+          (b.averageRating ?? -1) - (a.averageRating ?? -1)
+          || b.reviewCount - a.reviewCount
+          || a.agency.name.localeCompare(b.agency.name));
+      case 'PRICE_ASC':
+        return sorted.sort((a, b) =>
+          (a.minPrice ?? Number.POSITIVE_INFINITY) - (b.minPrice ?? Number.POSITIVE_INFINITY)
+          || (b.averageRating ?? -1) - (a.averageRating ?? -1)
+          || a.agency.name.localeCompare(b.agency.name));
+      case 'PRICE_DESC':
+        return sorted.sort((a, b) =>
+          (b.minPrice ?? -1) - (a.minPrice ?? -1)
+          || (b.averageRating ?? -1) - (a.averageRating ?? -1)
+          || a.agency.name.localeCompare(b.agency.name));
+      case 'FLEET_DESC':
+        return sorted.sort((a, b) =>
+          b.vehicleCount - a.vehicleCount
+          || (b.averageRating ?? -1) - (a.averageRating ?? -1)
+          || a.agency.name.localeCompare(b.agency.name));
+      default:
+        return sorted.sort((a, b) => a.agency.name.localeCompare(b.agency.name));
+    }
+  }
+
+  private parseSort(value: string | null): AgencySortValue {
+    const option = this.sortOptions.find(item => item.value === value);
+    return option ? option.value : 'NAME_ASC';
+  }
+
+  private syncQueryParams(): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { sort: this.sortBy === 'NAME_ASC' ? null : this.sortBy },
+      replaceUrl: true
+    });
   }
 
   initials(name: string): string {

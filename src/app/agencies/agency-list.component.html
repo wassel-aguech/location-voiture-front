@@ -49,8 +49,17 @@
 
     <div class="results-heading">
       <p><strong>{{ filteredAgencies.length }}</strong> agence{{ filteredAgencies.length > 1 ? 's' : '' }} trouvée{{ filteredAgencies.length > 1 ? 's' : '' }}</p>
-      <button type="button" class="refresh-button" (click)="load()" [disabled]="loading">Actualiser</button>
+      <div class="results-actions">
+        <label class="sort-field">
+          <span>Trier par</span>
+          <select [ngModel]="sortBy" (ngModelChange)="changeSort($event)" aria-label="Trier les agences">
+            <option *ngFor="let option of sortOptions" [value]="option.value">{{ option.label }}</option>
+          </select>
+        </label>
+        <button type="button" class="refresh-button" (click)="load()" [disabled]="loading">Actualiser</button>
+      </div>
     </div>
+    <p class="sort-hint" *ngIf="!loading && !errorMessage && filteredAgencies.length > 0">{{ sortHint }}</p>
 
     <p class="feedback feedback--error" *ngIf="errorMessage">{{ errorMessage }}</p>
     <p class="feedback feedback--loading" *ngIf="loading">Chargement des agences…</p>
