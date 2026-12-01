@@ -39,7 +39,7 @@ Toutes les requêtes passent par la gateway. Le jeton JWT est ajouté automatiqu
 | Route | Accès | Contenu |
 | --- | --- | --- |
 | `/` | public | Accueil, recherche rapide, vitrine de la flotte et meilleures agences notées |
-| `/recherche` | public | Recherche, filtres et disponibilité par dates |
+| `/recherche` | public | Recherche, filtres, tri par prix ou note et disponibilité par dates |
 | `/vehicule/:id` | public | Fiche véhicule, favoris et avis |
 | `/agences` | public | Annuaire des agences, notes et flotte |
 | `/agences/:id` | public | Fiche agence, flotte avec vérification des disponibilités et avis clients |
@@ -51,6 +51,8 @@ Toutes les requêtes passent par la gateway. Le jeton JWT est ajouté automatiqu
 | `/profil` | authentifié | Profil et mot de passe |
 
 La recherche de l'accueil transmet `city`, `startDate` et `endDate` à `/recherche`, qui préremplit ses filtres et synchronise ces paramètres dans l'URL.
+
+Les résultats peuvent être triés par pertinence, prix croissant, prix décroissant ou meilleure note. Le tri est conservé dans le paramètre `sort` de l'URL. Pour la note, les véhicules sans avis apparaissent en dernier.
 
 Les dates choisies dans la recherche, sur la fiche d'une agence ou sur la fiche d'un véhicule sont conservées dans l'URL et reprises dans le tunnel de réservation. Un visiteur non connecté est redirigé vers la connexion, puis revient directement sur sa réservation avec les dates choisies.
 
