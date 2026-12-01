@@ -63,6 +63,14 @@
         </div>
 
         <h2><a [routerLink]="['/agences', card.agency.id]">{{ card.agency.name }}</a></h2>
+        <p class="agency-rating" *ngIf="card.averageRating !== null">
+          <span class="rating-stars">{{ ratingText(card.averageRating) }}</span>
+          <strong>{{ card.averageRating | number:'1.1-1' }}</strong>
+          <small>{{ card.reviewCount }} avis</small>
+        </p>
+        <p class="agency-rating agency-rating--empty" *ngIf="card.averageRating === null">
+          Pas encore d'avis client
+        </p>
         <p class="agency-description">{{ card.agency.description || 'Une agence partenaire Driveo, prête à vous accueillir.' }}</p>
 
         <div class="agency-stats">

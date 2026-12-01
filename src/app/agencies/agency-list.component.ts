@@ -7,6 +7,8 @@ import { Agency } from '../agency/agency.models';
 import { AgencyService } from '../agency/agency.service';
 import { AuthService } from '../auth/auth.service';
 import { readErrorMessage } from '../core/api.config';
+import { AgencyReviewService } from '../reviews/agency-review.service';
+import { AgencyRating } from '../reviews/review.models';
 import { Vehicle } from '../vehicle/vehicle.models';
 import { VehicleService } from '../vehicle/vehicle.service';
 
@@ -14,6 +16,8 @@ interface AgencyCard {
   agency: Agency;
   vehicleCount: number;
   minPrice: number | null;
+  averageRating: number | null;
+  reviewCount: number;
 }
 
 @Component({
@@ -34,6 +38,7 @@ export class AgencyListComponent implements OnInit {
 
   constructor(
     private readonly agencyService: AgencyService,
+    private readonly agencyReviewService: AgencyReviewService,
     private readonly vehicleService: VehicleService,
     private readonly router: Router,
     auth: AuthService,
@@ -81,9 +86,10 @@ export class AgencyListComponent implements OnInit {
 
     forkJoin({
       agencies: this.agencyService.list(),
-      vehicles: this.vehicleService.search({}).pipe(catchError(() => of([] as Vehicle[])))
+      vehicles: this.vehicleService.search({}).pipe(catchError(() => of([] as Vehicle[]))),
+      ratings: this.agencyReviewService.ratings().pipe(catchError(() => of([] as AgencyRating[])))
     }).subscribe({
-      next: ({ agencies, vehicles }) => {
+      next: ({ agencies, vehicles, ratings }) => {
         const vehiclesByAgency = new Map<number, Vehicle[]>();
         for (const vehicle of vehicles) {
           const list = vehiclesByAgency.get(vehicle.agencyId) ?? [];
@@ -91,12 +97,24 @@ export class AgencyListComponent implements OnInit {
           vehiclesByAgency.set(vehicle.agencyId, list);
         }
 
+        const ratingsByAgency = new Map<number, AgencyRating>();
+        for (const rating of ratings) {
+          ratingsByAgency.set(rating.agencyId, rating);
+        }
+
         this.agencies = agencies.map(agency => {
           const fleet = vehiclesByAgency.get(agency.id) ?? [];
           const minPrice = fleet.length > 0
             ? Math.min(...fleet.map(vehicle => vehicle.dailyPrice))
             : null;
-          return { agency, vehicleCount: fleet.length, minPrice };
+          const rating = ratingsByAgency.get(agency.id);
+          return {
+            agency,
+            vehicleCount: fleet.length,
+            minPrice,
+            averageRating: rating?.reviewCount ? rating.averageRating : null,
+            reviewCount: rating?.reviewCount ?? 0
+          };
         });
         this.loading = false;
       },
@@ -119,6 +137,10 @@ export class AgencyListComponent implements OnInit {
       .map(part => part.charAt(0).toUpperCase())
       .join('');
     return initials || 'D';
+  }
+
+  ratingText(rating: number): string {
+    return '★'.repeat(Math.round(rating)) + '☆'.repeat(5 - Math.round(rating));
   }
 
   dashboardLink(): string {

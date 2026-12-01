@@ -42,6 +42,10 @@
         <div class="hero-stats">
           <div><strong>{{ vehicles.length }}</strong><span>véhicule{{ vehicles.length > 1 ? 's' : '' }} disponible{{ vehicles.length > 1 ? 's' : '' }}</span></div>
           <div><strong>{{ minPrice !== null ? (minPrice | number:'1.0-0') + ' DT' : '—' }}</strong><span>à partir de / jour</span></div>
+          <div>
+            <strong>{{ summary.reviewCount > 0 ? (summary.averageRating | number:'1.1-1') : '—' }}</strong>
+            <span>{{ summary.reviewCount }} avis client{{ summary.reviewCount > 1 ? 's' : '' }}</span>
+          </div>
         </div>
       </div>
 
@@ -103,6 +107,96 @@
           <h3>Aucun véhicule disponible.</h3>
           <p>Cette agence n'a pas de véhicule disponible à la réservation pour le moment.</p>
           <a routerLink="/recherche" class="button button--dark">Explorer les autres véhicules</a>
+        </div>
+      </section>
+
+      <section class="reviews-section" id="avis-agence">
+        <div class="reviews-heading">
+          <div>
+            <p class="eyebrow"><span></span> Retours clients</p>
+            <h2>Avis sur cette agence</h2>
+          </div>
+          <div class="reviews-score">
+            <strong>{{ summary.averageRating | number:'1.1-1' }}</strong>
+            <span class="stars">{{ ratingText(summary.averageRating) }}</span>
+            <small>{{ summary.reviewCount }} avis vérifié{{ summary.reviewCount > 1 ? 's' : '' }}</small>
+          </div>
+        </div>
+
+        <div class="reviews-layout">
+          <div class="reviews-list">
+            <p class="feedback feedback--loading" *ngIf="reviewsLoading">Chargement des avis…</p>
+
+            <div class="empty-state" *ngIf="!reviewsLoading && reviews.length === 0">
+              <span aria-hidden="true">☆</span>
+              <h3>Aucun avis pour le moment.</h3>
+              <p>Cette agence n'a pas encore été notée. Soyez le premier à partager votre expérience.</p>
+            </div>
+
+            <article class="review-card" *ngFor="let review of reviews">
+              <div class="review-top">
+                <div>
+                  <strong>{{ review.userName }}</strong>
+                  <span class="review-stars">{{ ratingText(review.rating) }}</span>
+                </div>
+                <time>{{ formatDate(review.createdAt) }}</time>
+              </div>
+              <p *ngIf="review.comment">{{ review.comment }}</p>
+            </article>
+          </div>
+
+          <aside class="review-form-card" *ngIf="isClient">
+            <h3>{{ myReview ? 'Modifier votre avis' : 'Partagez votre expérience' }}</h3>
+            <p class="form-intro">
+              {{ myReview
+                ? 'Vous pouvez ajuster votre note et votre commentaire à tout moment.'
+                : 'Votre retour aide les prochains clients à choisir la bonne agence.' }}
+            </p>
+
+            <p class="feedback feedback--error" *ngIf="reviewError">{{ reviewError }}</p>
+            <p class="feedback feedback--success" *ngIf="reviewSuccess">{{ reviewSuccess }}</p>
+
+            <form (submit)="$event.preventDefault(); submitReview()">
+              <span class="field-label">Votre note</span>
+              <div class="star-picker" role="radiogroup" aria-label="Note de l'agence">
+                <button
+                  *ngFor="let star of stars"
+                  type="button"
+                  [class.star--active]="star <= reviewForm.rating"
+                  [attr.aria-label]="star + ' étoile' + (star > 1 ? 's' : '')"
+                  (click)="reviewForm.rating = star">★</button>
+              </div>
+
+              <label class="field">
+                <span>Votre commentaire</span>
+                <textarea
+                  name="comment"
+                  rows="4"
+                  maxlength="1000"
+                  placeholder="Accueil, propreté, ponctualité…"
+                  [(ngModel)]="reviewForm.comment"></textarea>
+              </label>
+
+              <button class="button button--dark" type="submit" [disabled]="submittingReview">
+                {{ submittingReview ? 'Enregistrement…' : (myReview ? 'Mettre à jour mon avis' : 'Publier mon avis') }}
+              </button>
+              <button
+                *ngIf="myReview"
+                class="delete-review"
+                type="button"
+                [disabled]="deletingReview"
+                (click)="deleteReview()">
+                {{ deletingReview ? 'Suppression…' : 'Supprimer mon avis' }}
+              </button>
+            </form>
+          </aside>
+
+          <aside class="review-login-card" *ngIf="!isClient">
+            <h3>Un avis à partager ?</h3>
+            <p *ngIf="!auth.isAuthenticated()">Connectez-vous avec un compte client pour noter cette agence après votre location.</p>
+            <p *ngIf="auth.isAuthenticated()">Seuls les comptes clients peuvent publier un avis sur une agence.</p>
+            <a *ngIf="!auth.isAuthenticated()" class="button button--dark" routerLink="/connexion">Se connecter <span>↗</span></a>
+          </aside>
         </div>
       </section>
     </ng-container>

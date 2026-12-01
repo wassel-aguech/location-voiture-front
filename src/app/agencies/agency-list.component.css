@@ -60,6 +60,11 @@ h1 em { color: #e85c32; font-style: normal; }
 .agency-city { color: #69737b; font-size: 10px; font-weight: 600; }
 .agency-card h2 { margin: 16px 0 0; font-family: 'Space Grotesk', sans-serif; font-size: 21px; letter-spacing: -.8px; }
 .agency-card h2 a:hover { color: #e85c32; }
+.agency-rating { display: flex; align-items: center; gap: 7px; margin: 7px 0 0; font-size: 11px; }
+.agency-rating strong { font-family: 'Space Grotesk', sans-serif; font-size: 12px; }
+.agency-rating small { color: #8b949b; font-size: 9px; }
+.rating-stars { color: #e85c32; font-size: 11px; letter-spacing: 1px; }
+.agency-rating--empty { color: #8b949b; font-size: 10px; font-style: italic; }
 .agency-description { display: -webkit-box; min-height: 52px; margin: 9px 0 0; overflow: hidden; color: #69737b; font-size: 11px; line-height: 1.6; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .agency-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 18px; background: #ecebe6; border: 1px solid #ecebe6; }
 .agency-stats div { display: flex; flex-direction: column; gap: 4px; padding: 12px; background: #fdfbf7; }
