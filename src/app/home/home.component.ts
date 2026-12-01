@@ -1,5 +1,6 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Component, Inject, OnInit, PLATFORM_ID, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import { Agency } from '../agency/agency.models';
@@ -30,7 +31,7 @@ interface TopAgency {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'
 })
@@ -38,7 +39,11 @@ export class HomeComponent implements OnInit {
   readonly auth = inject(AuthService);
 
   mobileMenuOpen = false;
-  searchSubmitted = false;
+  searchCity = 'Tunis';
+  searchStartDate = '';
+  searchEndDate = '';
+  searchError = '';
+  readonly minDate = this.today();
   topAgencies: TopAgency[] = [];
 
   constructor(
@@ -118,7 +123,33 @@ export class HomeComponent implements OnInit {
   }
 
   submitSearch(): void {
-    this.searchSubmitted = true;
+    this.searchError = '';
+
+    if ((this.searchStartDate && !this.searchEndDate) || (!this.searchStartDate && this.searchEndDate)) {
+      this.searchError = 'Choisissez une date de départ et une date de retour pour lancer la recherche.';
+      return;
+    }
+    if (this.searchStartDate && this.searchEndDate && this.searchEndDate <= this.searchStartDate) {
+      this.searchError = 'La date de retour doit être postérieure à la date de départ.';
+      return;
+    }
+
+    const queryParams: Record<string, string> = {};
+    if (this.searchCity) {
+      queryParams['city'] = this.searchCity;
+    }
+    if (this.searchStartDate) {
+      queryParams['startDate'] = this.searchStartDate;
+      queryParams['endDate'] = this.searchEndDate;
+    }
+    this.router.navigate(['/recherche'], { queryParams });
+  }
+
+  private today(): string {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${now.getFullYear()}-${month}-${day}`;
   }
 
   private loadTopAgencies(): void {

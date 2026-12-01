@@ -1,7 +1,7 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { readErrorMessage } from '../core/api.config';
 import { ImageFallbackDirective } from '../core/image-fallback.directive';
@@ -56,6 +56,7 @@ export class RechercheComponent implements OnInit {
     private readonly vehicleService: VehicleService,
     private readonly reviewService: ReviewService,
     private readonly favoriteService: FavoriteService,
+    private readonly route: ActivatedRoute,
     private readonly router: Router,
     auth: AuthService,
     @Inject(PLATFORM_ID) private readonly platformId: object
@@ -65,6 +66,10 @@ export class RechercheComponent implements OnInit {
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
+      const params = this.route.snapshot.queryParamMap;
+      this.city = params.get('city') ?? '';
+      this.startDate = params.get('startDate') ?? '';
+      this.endDate = params.get('endDate') ?? '';
       this.loadVehicles();
       this.favoriteService.load();
     }
@@ -87,6 +92,7 @@ export class RechercheComponent implements OnInit {
       return;
     }
 
+    this.syncQueryParams();
     this.vehicleService.search({
       city: this.city.trim() || undefined,
       category: this.selectedCategory === 'ALL' ? undefined : this.selectedCategory,
@@ -193,6 +199,18 @@ export class RechercheComponent implements OnInit {
     const month = String(now.getMonth() + 1).padStart(2, '0');
     const day = String(now.getDate()).padStart(2, '0');
     return `${now.getFullYear()}-${month}-${day}`;
+  }
+
+  private syncQueryParams(): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        city: this.city.trim() || null,
+        startDate: this.startDate || null,
+        endDate: this.endDate || null
+      },
+      replaceUrl: true
+    });
   }
 
   private loadRatings(): void {
