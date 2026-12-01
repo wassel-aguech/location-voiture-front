@@ -30,6 +30,12 @@ h1 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: clamp(46px,
 .filter-apply:hover { background: #e85c32; }
 .filter-reset { padding: 9px 0; border: 0; background: transparent; color: #69737b; font-size: 11px; text-decoration: underline; cursor: pointer; }
 .filter-reset:hover { color: #e85c32; }
+.results-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; }
+.sort-hint { margin: 0; color: #69737b; font-size: 11px; }
+.sort-field { display: flex; align-items: center; gap: 9px; }
+.sort-field span { color: #69737b; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.sort-field select { padding: 8px 10px; border: 1px solid #d5d4ce; border-radius: 2px; background: #fffdfa; color: #17212b; font-family: inherit; font-size: 11px; cursor: pointer; }
+.sort-field select:focus { border-color: #e85c32; outline: none; }
 .feedback { margin: 28px 0 0; padding: 16px 18px; font-size: 13px; }
 .feedback--error { border: 1px solid #e7b8a8; background: #fff4ef; color: #a53b1b; }
 .feedback--loading { color: #69737b; }
@@ -41,4 +47,4 @@ h1 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: clamp(46px,
 .empty-state .button--dark { background: #17212b; }
 .year { color: #69737b; font-size: 10px; font-weight: 700; }
 @media (max-width: 900px) { .filter-extras { margin-left: 0; width: 100%; } }
-@media (max-width: 600px) { .search-topbar { align-items: flex-start; flex-direction: column; margin-bottom: 38px; }.topbar-links { flex-wrap: wrap; }.compact-field { flex: 1; }.compact-field input { width: 100%; }.filter-extras { align-items: stretch; }.filter-apply, .filter-reset { flex: 1; } }
+@media (max-width: 600px) { .search-topbar { align-items: flex-start; flex-direction: column; margin-bottom: 38px; }.topbar-links { flex-wrap: wrap; }.compact-field { flex: 1; }.compact-field input { width: 100%; }.filter-extras { align-items: stretch; }.filter-apply, .filter-reset { flex: 1; }.results-toolbar { align-items: stretch; flex-direction: column; gap: 10px; }.sort-field { justify-content: space-between; }.sort-field select { flex: 1; } }

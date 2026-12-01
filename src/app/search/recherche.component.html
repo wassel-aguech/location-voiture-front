@@ -64,6 +64,16 @@
       </div>
     </div>
 
+    <div class="results-toolbar" *ngIf="!loading && !errorMessage && vehicles.length > 0">
+      <p class="sort-hint">{{ sortHint }}</p>
+      <label class="sort-field">
+        <span>Trier par</span>
+        <select [ngModel]="sortBy" (ngModelChange)="changeSort($event)" aria-label="Trier les résultats">
+          <option *ngFor="let option of sortOptions" [value]="option.value">{{ option.label }}</option>
+        </select>
+      </label>
+    </div>
+
     <p class="feedback feedback--error" *ngIf="errorMessage">{{ errorMessage }}</p>
     <p class="feedback feedback--loading" *ngIf="loading">Chargement des véhicules…</p>
 
@@ -75,7 +85,7 @@
     </div>
 
     <div class="vehicle-grid" *ngIf="!loading && vehicles.length > 0">
-      <article class="vehicle-card" *ngFor="let vehicle of vehicles">
+      <article class="vehicle-card" *ngFor="let vehicle of sortedVehicles">
         <div class="vehicle-image">
           <img [src]="imageFor(vehicle)" [alt]="vehicle.label" appImageFallback />
           <span class="vehicle-category">{{ categoryLabel(vehicle) }}</span>

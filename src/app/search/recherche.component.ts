@@ -23,6 +23,13 @@ interface CategoryOption {
   value: VehicleCategory | 'ALL';
 }
 
+type SortValue = 'RELEVANCE' | 'PRICE_ASC' | 'PRICE_DESC' | 'RATING_DESC';
+
+interface SortOption {
+  label: string;
+  value: SortValue;
+}
+
 @Component({
   selector: 'app-recherche',
   standalone: true,
@@ -40,8 +47,15 @@ export class RechercheComponent implements OnInit {
     { label: 'Premium', value: 'PREMIUM' },
     { label: 'Monospace', value: 'MONOSPACE' }
   ];
+  readonly sortOptions: SortOption[] = [
+    { label: 'Pertinence', value: 'RELEVANCE' },
+    { label: 'Prix croissant', value: 'PRICE_ASC' },
+    { label: 'Prix décroissant', value: 'PRICE_DESC' },
+    { label: 'Meilleure note', value: 'RATING_DESC' }
+  ];
 
   vehicles: Vehicle[] = [];
+  sortBy: SortValue = 'RELEVANCE';
   ratings: Record<number, VehicleRating> = {};
   selectedCategory: VehicleCategory | 'ALL' = 'ALL';
   city = '';
@@ -70,6 +84,8 @@ export class RechercheComponent implements OnInit {
       this.city = params.get('city') ?? '';
       this.startDate = params.get('startDate') ?? '';
       this.endDate = params.get('endDate') ?? '';
+      this.sortBy = this.parseSort(params.get('sort'));
+      this.loadRatings();
       this.loadVehicles();
       this.favoriteService.load();
     }
@@ -103,7 +119,6 @@ export class RechercheComponent implements OnInit {
       next: vehicles => {
         this.vehicles = vehicles;
         this.loading = false;
-        this.loadRatings();
       },
       error: error => {
         this.vehicles = [];
@@ -119,11 +134,49 @@ export class RechercheComponent implements OnInit {
     this.selectedCategory = 'ALL';
     this.startDate = '';
     this.endDate = '';
+    this.sortBy = 'RELEVANCE';
     this.loadVehicles();
   }
 
   get hasDateRange(): boolean {
     return !!this.startDate && !!this.endDate && this.endDate > this.startDate;
+  }
+
+  get sortedVehicles(): Vehicle[] {
+    const vehicles = [...this.vehicles];
+    switch (this.sortBy) {
+      case 'PRICE_ASC':
+        return vehicles.sort((a, b) =>
+          a.dailyPrice - b.dailyPrice || a.label.localeCompare(b.label));
+      case 'PRICE_DESC':
+        return vehicles.sort((a, b) =>
+          b.dailyPrice - a.dailyPrice || a.label.localeCompare(b.label));
+      case 'RATING_DESC':
+        return vehicles.sort((a, b) =>
+          this.ratingScore(b) - this.ratingScore(a)
+          || this.reviewCountFor(b) - this.reviewCountFor(a)
+          || a.dailyPrice - b.dailyPrice);
+      default:
+        return vehicles;
+    }
+  }
+
+  get sortHint(): string {
+    switch (this.sortBy) {
+      case 'PRICE_ASC':
+        return 'Tarif journalier du plus bas au plus élevé.';
+      case 'PRICE_DESC':
+        return 'Tarif journalier du plus élevé au plus bas.';
+      case 'RATING_DESC':
+        return 'Classement par note moyenne, les véhicules sans avis en dernier.';
+      default:
+        return 'Ordre proposé selon votre recherche.';
+    }
+  }
+
+  changeSort(value: SortValue): void {
+    this.sortBy = value;
+    this.syncQueryParams();
   }
 
   reservationParams(vehicle: Vehicle): Record<string, string | number> {
@@ -196,6 +249,19 @@ export class RechercheComponent implements OnInit {
     return '';
   }
 
+  private parseSort(value: string | null): SortValue {
+    const option = this.sortOptions.find(item => item.value === value);
+    return option ? option.value : 'RELEVANCE';
+  }
+
+  private ratingScore(vehicle: Vehicle): number {
+    return this.ratings[vehicle.id]?.averageRating ?? 0;
+  }
+
+  private reviewCountFor(vehicle: Vehicle): number {
+    return this.ratings[vehicle.id]?.reviewCount ?? 0;
+  }
+
   private today(): string {
     const now = new Date();
     const month = String(now.getMonth() + 1).padStart(2, '0');
@@ -209,7 +275,8 @@ export class RechercheComponent implements OnInit {
       queryParams: {
         city: this.city.trim() || null,
         startDate: this.startDate || null,
-        endDate: this.endDate || null
+        endDate: this.endDate || null,
+        sort: this.sortBy === 'RELEVANCE' ? null : this.sortBy
       },
       replaceUrl: true
     });
