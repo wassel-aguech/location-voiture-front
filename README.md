@@ -39,12 +39,12 @@ Toutes les requêtes passent par la gateway. Le jeton JWT est ajouté automatiqu
 | Route | Accès | Contenu |
 | --- | --- | --- |
 | `/` | public | Accueil et vitrine de la flotte |
-| `/recherche` | public | Recherche et filtres de véhicules |
+| `/recherche` | public | Recherche, filtres et disponibilité par dates |
 | `/vehicule/:id` | public | Fiche véhicule, favoris et avis |
 | `/agences` | public | Annuaire des agences partenaires |
 | `/agences/:id` | public | Fiche agence et flotte associée |
 | `/connexion`, `/inscription` | public | Authentification |
-| `/reservation` | authentifié | Tunnel de réservation |
+| `/reservation` | authentifié | Tunnel de réservation, dates préremplies depuis la recherche |
 | `/client` | client | Espace client |
 | `/agence` | agence | Espace agence |
 | `/admin` | admin | Espace administrateur |
