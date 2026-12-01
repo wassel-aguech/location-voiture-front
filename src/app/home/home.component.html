@@ -51,7 +51,8 @@
         </div>
         <div class="trust-row">
           <div class="avatar-stack" aria-hidden="true"><span>AY</span><span>MK</span><span>SB</span><span>+</span></div>
-          <p><strong>4.9/5</strong> par plus de 2 000 voyageurs</p>
+          <p *ngIf="totalReviewCount > 0"><strong>{{ overallRating | number:'1.1-1' }}/5</strong> sur {{ totalReviewCount }} avis clients</p>
+          <p *ngIf="totalReviewCount === 0">Des agences vérifiées, partout en Tunisie</p>
         </div>
       </div>
 
@@ -61,7 +62,7 @@
           <div class="image-shade"></div>
           <div class="hero-image-label"><span class="status-dot"></span> Prêt à prendre la route</div>
         </div>
-        <div class="hero-note hero-note--top"><span class="note-icon">✦</span><strong>+ 120</strong><small>véhicules disponibles</small></div>
+        <div class="hero-note hero-note--top" *ngIf="vehicleCount > 0"><span class="note-icon">✦</span><strong>{{ vehicleCount }}</strong><small>véhicules disponibles</small></div>
         <div class="hero-note hero-note--bottom"><span class="quote-mark">“</span><p>Une expérience<br /><strong>qui roule.</strong></p></div>
         <div class="route-scribble" aria-hidden="true"></div>
       </div>
@@ -94,9 +95,9 @@
       <div class="container">
         <div class="section-header"><div><p class="eyebrow"><span class="eyebrow-line"></span> Une flotte pour chaque histoire</p><h2>Vos prochaines <em>escapades.</em></h2></div><a class="underlined-link" routerLink="/recherche">Voir toute la flotte <span>↗</span></a></div>
         <div class="vehicle-grid">
-          <article class="vehicle-card" *ngFor="let vehicle of vehicles">
-            <div class="vehicle-image"><img [src]="vehicle.image" [alt]="vehicle.name" /><span class="vehicle-category">{{ vehicle.category }}</span></div>
-            <div class="vehicle-content"><div class="vehicle-title"><h3>{{ vehicle.name }}</h3><p><strong>{{ vehicle.price }} DT</strong> / jour</p></div><div class="vehicle-specs"><span>♙ {{ vehicle.seats }} places</span><span>⇄ {{ vehicle.transmission }}</span><span>◉ {{ vehicle.fuel }}</span></div><a class="vehicle-link" routerLink="/recherche">Réserver ce véhicule <span>↗</span></a></div>
+          <article class="vehicle-card" *ngFor="let vehicle of featuredVehicles">
+            <div class="vehicle-image"><img [src]="imageFor(vehicle)" [alt]="vehicle.brand + ' ' + vehicle.model" appImageFallback /><span class="vehicle-category">{{ categoryLabel(vehicle) }}</span></div>
+            <div class="vehicle-content"><div class="vehicle-title"><h3>{{ vehicle.brand }} {{ vehicle.model }}</h3><p><strong>{{ vehicle.dailyPrice }} DT</strong> / jour</p></div><div class="vehicle-specs"><span>♙ {{ vehicle.seats }} places</span><span>⇄ {{ transmissionLabel(vehicle) }}</span><span>◉ {{ fuelLabel(vehicle) }}</span></div><a class="vehicle-link" [routerLink]="['/vehicule', vehicle.id]">Réserver ce véhicule <span>↗</span></a></div>
           </article>
         </div>
       </div>

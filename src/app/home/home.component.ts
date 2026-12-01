@@ -6,20 +6,18 @@ import { catchError, forkJoin, of } from 'rxjs';
 import { Agency } from '../agency/agency.models';
 import { AgencyService } from '../agency/agency.service';
 import { AuthService } from '../auth/auth.service';
+import { ImageFallbackDirective } from '../core/image-fallback.directive';
 import { AgencyReviewService } from '../reviews/agency-review.service';
-import { AgencyRating } from '../reviews/review.models';
-import { Vehicle } from '../vehicle/vehicle.models';
+import { AgencyRating, VehicleRating } from '../reviews/review.models';
+import { ReviewService } from '../reviews/review.service';
+import {
+  CATEGORY_LABELS,
+  DEFAULT_VEHICLE_IMAGE,
+  FUEL_LABELS,
+  TRANSMISSION_LABELS,
+  Vehicle
+} from '../vehicle/vehicle.models';
 import { VehicleService } from '../vehicle/vehicle.service';
-
-interface VehicleCard {
-  name: string;
-  category: string;
-  image: string;
-  price: number;
-  seats: number;
-  transmission: string;
-  fuel: string;
-}
 
 interface TopAgency {
   agency: Agency;
@@ -31,7 +29,7 @@ interface TopAgency {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, ImageFallbackDirective],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'
 })
@@ -44,12 +42,18 @@ export class HomeComponent implements OnInit {
   searchEndDate = '';
   searchError = '';
   readonly minDate = this.today();
+
+  featuredVehicles: Vehicle[] = [];
   topAgencies: TopAgency[] = [];
+  vehicleCount = 0;
+  overallRating = 0;
+  totalReviewCount = 0;
 
   constructor(
     private readonly router: Router,
     private readonly agencyService: AgencyService,
     private readonly agencyReviewService: AgencyReviewService,
+    private readonly reviewService: ReviewService,
     private readonly vehicleService: VehicleService,
     @Inject(PLATFORM_ID) private readonly platformId: object
   ) {
@@ -57,39 +61,9 @@ export class HomeComponent implements OnInit {
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
-      this.loadTopAgencies();
+      this.loadHomeData();
     }
   }
-
-  vehicles: VehicleCard[] = [
-    {
-      name: 'Audi A5 Sportback',
-      category: 'Premium',
-      image: 'https://images.unsplash.com/photo-1616422285623-13ff0162193c?auto=format&fit=crop&w=900&q=85',
-      price: 89,
-      seats: 5,
-      transmission: 'Automatique',
-      fuel: 'Essence'
-    },
-    {
-      name: 'Range Rover Evoque',
-      category: 'SUV',
-      image: 'https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=900&q=85',
-      price: 115,
-      seats: 5,
-      transmission: 'Automatique',
-      fuel: 'Hybride'
-    },
-    {
-      name: 'Mercedes-Benz C-Class',
-      category: 'Berline',
-      image: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=900&q=85',
-      price: 102,
-      seats: 5,
-      transmission: 'Automatique',
-      fuel: 'Diesel'
-    }
-  ];
 
   dashboardLink(): string | null {
     const role = this.auth.currentUser()?.role;
@@ -110,6 +84,22 @@ export class HomeComponent implements OnInit {
 
   ratingText(rating: number): string {
     return '★'.repeat(Math.round(rating)) + '☆'.repeat(5 - Math.round(rating));
+  }
+
+  categoryLabel(vehicle: Vehicle): string {
+    return CATEGORY_LABELS[vehicle.category] ?? vehicle.category;
+  }
+
+  transmissionLabel(vehicle: Vehicle): string {
+    return TRANSMISSION_LABELS[vehicle.transmission] ?? vehicle.transmission;
+  }
+
+  fuelLabel(vehicle: Vehicle): string {
+    return FUEL_LABELS[vehicle.fuel] ?? vehicle.fuel;
+  }
+
+  imageFor(vehicle: Vehicle): string {
+    return vehicle.imageUrl || DEFAULT_VEHICLE_IMAGE;
   }
 
   toggleMobileMenu(): void {
@@ -152,15 +142,21 @@ export class HomeComponent implements OnInit {
     return `${now.getFullYear()}-${month}-${day}`;
   }
 
-  private loadTopAgencies(): void {
+  private loadHomeData(): void {
     forkJoin({
       agencies: this.agencyService.list().pipe(catchError(() => of([] as Agency[]))),
-      ratings: this.agencyReviewService.ratings().pipe(catchError(() => of([] as AgencyRating[]))),
-      vehicles: this.vehicleService.search({}).pipe(catchError(() => of([] as Vehicle[])))
+      agencyRatings: this.agencyReviewService.ratings().pipe(catchError(() => of([] as AgencyRating[]))),
+      vehicleRatings: this.reviewService.ratings().pipe(catchError(() => of([] as VehicleRating[]))),
+      vehicles: this.vehicleService.search({}).pipe(catchError(() => of([] as Vehicle[]))),
+      featured: this.vehicleService.featured(12).pipe(catchError(() => of([] as Vehicle[])))
     }).subscribe({
-      next: ({ agencies, ratings, vehicles }) => {
+      next: ({ agencies, agencyRatings, vehicleRatings, vehicles, featured }) => {
+        this.featuredVehicles = this.pickFeaturedVehicles(featured);
+        this.vehicleCount = vehicles.length;
+        this.updateOverallRating(agencyRatings, vehicleRatings);
+
         const ratingsByAgency = new Map<number, AgencyRating>();
-        for (const rating of ratings) {
+        for (const rating of agencyRatings) {
           ratingsByAgency.set(rating.agencyId, rating);
         }
 
@@ -189,5 +185,45 @@ export class HomeComponent implements OnInit {
           .slice(0, 3);
       }
     });
+  }
+
+  private pickFeaturedVehicles(vehicles: Vehicle[]): Vehicle[] {
+    const selected: Vehicle[] = [];
+    const agencies = new Set<number>();
+
+    for (const vehicle of vehicles) {
+      if (agencies.has(vehicle.agencyId)) {
+        continue;
+      }
+      agencies.add(vehicle.agencyId);
+      selected.push(vehicle);
+      if (selected.length === 3) {
+        return selected;
+      }
+    }
+
+    for (const vehicle of vehicles) {
+      if (selected.length === 3) {
+        break;
+      }
+      if (!selected.includes(vehicle)) {
+        selected.push(vehicle);
+      }
+    }
+    return selected;
+  }
+
+  private updateOverallRating(agencyRatings: AgencyRating[], vehicleRatings: VehicleRating[]): void {
+    const agencyCount = agencyRatings.reduce((total, rating) => total + rating.reviewCount, 0);
+    const agencySum = agencyRatings.reduce(
+      (total, rating) => total + rating.averageRating * rating.reviewCount, 0);
+    const vehicleCount = vehicleRatings.reduce((total, rating) => total + rating.reviewCount, 0);
+    const vehicleSum = vehicleRatings.reduce(
+      (total, rating) => total + rating.averageRating * rating.reviewCount, 0);
+
+    this.totalReviewCount = agencyCount + vehicleCount;
+    this.overallRating = this.totalReviewCount === 0
+      ? 0
+      : Math.round(((agencySum + vehicleSum) / this.totalReviewCount) * 10) / 10;
   }
 }
