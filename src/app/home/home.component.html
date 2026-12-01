@@ -102,6 +102,44 @@
       </div>
     </section>
 
+    <section class="agencies-section" id="agences">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow"><span class="eyebrow-line"></span> Le réseau Driveo</p>
+            <h2>Les agences <em>les mieux notées.</em></h2>
+          </div>
+          <a class="underlined-link" routerLink="/agences">Toutes les agences <span>↗</span></a>
+        </div>
+
+        <div class="agency-grid" *ngIf="topAgencies.length > 0">
+          <article class="agency-card" *ngFor="let item of topAgencies; let index = index">
+            <span class="agency-rank">0{{ index + 1 }}</span>
+            <div class="agency-head">
+              <div class="agency-monogram">{{ initials(item.agency.name) }}</div>
+              <div>
+                <h3><a [routerLink]="['/agences', item.agency.id]">{{ item.agency.name }}</a></h3>
+                <p class="agency-city">⌖ {{ item.agency.city }}</p>
+              </div>
+            </div>
+
+            <div class="agency-rating">
+              <strong>{{ item.averageRating | number:'1.1-1' }}</strong>
+              <div>
+                <span class="rating-stars">{{ ratingText(item.averageRating) }}</span>
+                <small>{{ item.reviewCount }} avis client{{ item.reviewCount > 1 ? 's' : '' }}</small>
+              </div>
+            </div>
+
+            <p class="agency-fleet">
+              {{ item.vehicleCount }} véhicule{{ item.vehicleCount > 1 ? 's' : '' }} disponible{{ item.vehicleCount > 1 ? 's' : '' }}
+            </p>
+            <a [routerLink]="['/agences', item.agency.id]" class="agency-link">Découvrir l'agence <span>↗</span></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <section class="steps-section container" id="etapes">
       <div class="steps-image"><img src="https://images.unsplash.com/photo-1468818438311-4bab781ab9b7?auto=format&fit=crop&w=1100&q=85" alt="Route côtière au coucher du soleil" /><span class="image-caption">La route vous attend.</span></div>
       <div class="steps-copy"><p class="eyebrow"><span class="eyebrow-line"></span> C'est aussi simple que ça</p><h2>Du premier clic<br />au <em>dernier kilomètre.</em></h2><div class="steps-list"><div class="step"><span>01</span><div><h3>Choisissez votre destination</h3><p>Indiquez où et quand vous voulez prendre la route.</p></div></div><div class="step"><span>02</span><div><h3>Trouvez votre voiture</h3><p>Parcourez une sélection pensée pour votre voyage.</p></div></div><div class="step"><span>03</span><div><h3>Réservez, c'est parti</h3><p>Confirmez votre réservation et profitez du trajet.</p></div></div></div></div>

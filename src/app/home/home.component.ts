@@ -1,9 +1,16 @@
-import { CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { Component, Inject, OnInit, PLATFORM_ID, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { catchError, forkJoin, of } from 'rxjs';
+import { Agency } from '../agency/agency.models';
+import { AgencyService } from '../agency/agency.service';
 import { AuthService } from '../auth/auth.service';
+import { AgencyReviewService } from '../reviews/agency-review.service';
+import { AgencyRating } from '../reviews/review.models';
+import { Vehicle } from '../vehicle/vehicle.models';
+import { VehicleService } from '../vehicle/vehicle.service';
 
-interface Vehicle {
+interface VehicleCard {
   name: string;
   category: string;
   image: string;
@@ -13,6 +20,13 @@ interface Vehicle {
   fuel: string;
 }
 
+interface TopAgency {
+  agency: Agency;
+  averageRating: number;
+  reviewCount: number;
+  vehicleCount: number;
+}
+
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -20,16 +34,29 @@ interface Vehicle {
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'
 })
-export class HomeComponent {
+export class HomeComponent implements OnInit {
   readonly auth = inject(AuthService);
 
   mobileMenuOpen = false;
   searchSubmitted = false;
+  topAgencies: TopAgency[] = [];
 
-  constructor(private readonly router: Router) {
+  constructor(
+    private readonly router: Router,
+    private readonly agencyService: AgencyService,
+    private readonly agencyReviewService: AgencyReviewService,
+    private readonly vehicleService: VehicleService,
+    @Inject(PLATFORM_ID) private readonly platformId: object
+  ) {
   }
 
-  vehicles: Vehicle[] = [
+  ngOnInit(): void {
+    if (isPlatformBrowser(this.platformId)) {
+      this.loadTopAgencies();
+    }
+  }
+
+  vehicles: VehicleCard[] = [
     {
       name: 'Audi A5 Sportback',
       category: 'Premium',
@@ -67,6 +94,19 @@ export class HomeComponent {
     return null;
   }
 
+  initials(name: string): string {
+    const initials = name.split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(part => part.charAt(0).toUpperCase())
+      .join('');
+    return initials || 'D';
+  }
+
+  ratingText(rating: number): string {
+    return '★'.repeat(Math.round(rating)) + '☆'.repeat(5 - Math.round(rating));
+  }
+
   toggleMobileMenu(): void {
     this.mobileMenuOpen = !this.mobileMenuOpen;
   }
@@ -79,5 +119,44 @@ export class HomeComponent {
 
   submitSearch(): void {
     this.searchSubmitted = true;
+  }
+
+  private loadTopAgencies(): void {
+    forkJoin({
+      agencies: this.agencyService.list().pipe(catchError(() => of([] as Agency[]))),
+      ratings: this.agencyReviewService.ratings().pipe(catchError(() => of([] as AgencyRating[]))),
+      vehicles: this.vehicleService.search({}).pipe(catchError(() => of([] as Vehicle[])))
+    }).subscribe({
+      next: ({ agencies, ratings, vehicles }) => {
+        const ratingsByAgency = new Map<number, AgencyRating>();
+        for (const rating of ratings) {
+          ratingsByAgency.set(rating.agencyId, rating);
+        }
+
+        const vehicleCounts = new Map<number, number>();
+        for (const vehicle of vehicles) {
+          vehicleCounts.set(vehicle.agencyId, (vehicleCounts.get(vehicle.agencyId) ?? 0) + 1);
+        }
+
+        this.topAgencies = agencies
+          .filter(agency => agency.status === 'ACTIVE')
+          .map(agency => {
+            const rating = ratingsByAgency.get(agency.id);
+            if (!rating || rating.reviewCount === 0) {
+              return null;
+            }
+            return {
+              agency,
+              averageRating: rating.averageRating,
+              reviewCount: rating.reviewCount,
+              vehicleCount: vehicleCounts.get(agency.id) ?? 0
+            };
+          })
+          .filter((item): item is TopAgency => item !== null)
+          .sort((first, second) =>
+            second.averageRating - first.averageRating || second.reviewCount - first.reviewCount)
+          .slice(0, 3);
+      }
+    });
   }
 }
