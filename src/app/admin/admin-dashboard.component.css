@@ -113,6 +113,11 @@ td strong { font-size: 12px; }
 .button:disabled { opacity: .5; cursor: not-allowed; }
 
 .review-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.review-group { margin-bottom: 34px; }
+.review-group:last-child { margin-bottom: 0; }
+.review-group-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid #ecebe6; }
+.review-group-heading h3 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; letter-spacing: -.5px; }
+.review-group-heading p { margin: 0; color: #69737b; font-size: 11px; }
 .review-card { display: flex; flex-direction: column; padding: 20px 22px; border: 1px solid #ecebe6; background: #fffdfa; }
 .review-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
 .review-top strong { font-size: 13px; }

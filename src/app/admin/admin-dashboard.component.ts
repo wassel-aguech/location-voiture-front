@@ -11,7 +11,8 @@ import { readErrorMessage } from '../core/api.config';
 import { UserProfile } from '../profile/profile.models';
 import { RESERVATION_STATUS_LABELS, Reservation, ReservationStatus } from '../reservation/reservation.models';
 import { ReservationService } from '../reservation/reservation.service';
-import { AdminReview } from '../reviews/review.models';
+import { AdminAgencyReview, AdminReview } from '../reviews/review.models';
+import { AgencyReviewService } from '../reviews/agency-review.service';
 import { ReviewService } from '../reviews/review.service';
 import { UserService } from '../users/user.service';
 import { VEHICLE_STATUS_LABELS, Vehicle } from '../vehicle/vehicle.models';
@@ -44,6 +45,7 @@ export class AdminDashboardComponent implements OnInit {
   vehicles: Vehicle[] = [];
   reservations: Reservation[] = [];
   reviews: AdminReview[] = [];
+  agencyReviews: AdminAgencyReview[] = [];
 
   userSearch = '';
   reservationFilter: ReservationStatus | 'ALL' = 'ALL';
@@ -53,6 +55,7 @@ export class AdminDashboardComponent implements OnInit {
   savingAgencyId: number | null = null;
   savingReservationId: number | null = null;
   deletingReviewId: number | null = null;
+  deletingAgencyReviewId: number | null = null;
 
   constructor(
     private readonly userService: UserService,
@@ -60,6 +63,7 @@ export class AdminDashboardComponent implements OnInit {
     private readonly vehicleService: VehicleService,
     private readonly reservationService: ReservationService,
     private readonly reviewService: ReviewService,
+    private readonly agencyReviewService: AgencyReviewService,
     private readonly router: Router,
     auth: AuthService,
     @Inject(PLATFORM_ID) private readonly platformId: object
@@ -136,6 +140,18 @@ export class AdminDashboardComponent implements OnInit {
     return Math.round((total / this.reviews.length) * 10) / 10;
   }
 
+  get averageAgencyRating(): number {
+    if (this.agencyReviews.length === 0) {
+      return 0;
+    }
+    const total = this.agencyReviews.reduce((sum, review) => sum + review.rating, 0);
+    return Math.round((total / this.agencyReviews.length) * 10) / 10;
+  }
+
+  get totalReviews(): number {
+    return this.reviews.length + this.agencyReviews.length;
+  }
+
   setTab(tab: AdminTab): void {
     this.activeTab = tab;
     this.clearAction();
@@ -151,7 +167,8 @@ export class AdminDashboardComponent implements OnInit {
       agencies: this.agencyService.adminList(),
       vehicles: this.vehicleService.adminList(),
       reservations: this.reservationService.adminAll(),
-      reviews: this.reviewService.adminList()
+      reviews: this.reviewService.adminList(),
+      agencyReviews: this.agencyReviewService.adminList()
     }).subscribe({
       next: data => {
         this.users = data.users;
@@ -159,6 +176,7 @@ export class AdminDashboardComponent implements OnInit {
         this.vehicles = data.vehicles;
         this.reservations = data.reservations;
         this.reviews = data.reviews;
+        this.agencyReviews = data.agencyReviews;
         this.roleDrafts = data.users.reduce<Record<number, UserRole>>((drafts, user) => {
           drafts[user.id] = user.role;
           return drafts;
@@ -266,6 +284,29 @@ export class AdminDashboardComponent implements OnInit {
       },
       error: error => {
         this.deletingReviewId = null;
+        this.actionError = readErrorMessage(error, 'Impossible de supprimer cet avis.');
+      }
+    });
+  }
+
+  deleteAgencyReview(review: AdminAgencyReview): void {
+    if (this.deletingAgencyReviewId !== null) {
+      return;
+    }
+    if (!window.confirm(`Supprimer l'avis de ${review.userName} sur ${review.agencyName} ?`)) {
+      return;
+    }
+
+    this.clearAction();
+    this.deletingAgencyReviewId = review.id;
+    this.agencyReviewService.adminDelete(review.id).subscribe({
+      next: () => {
+        this.deletingAgencyReviewId = null;
+        this.agencyReviews = this.agencyReviews.filter(item => item.id !== review.id);
+        this.actionSuccess = 'L’avis sur l’agence a été supprimé.';
+      },
+      error: error => {
+        this.deletingAgencyReviewId = null;
         this.actionError = readErrorMessage(error, 'Impossible de supprimer cet avis.');
       }
     });

@@ -40,7 +40,7 @@
           Réservations <span>{{ reservations.length }}</span>
         </button>
         <button type="button" [class.tab--active]="activeTab === 'reviews'" (click)="setTab('reviews')">
-          Avis <span>{{ reviews.length }}</span>
+          Avis <span>{{ totalReviews }}</span>
         </button>
       </nav>
       <button class="refresh-button" type="button" (click)="loadAll()" [disabled]="loading">Actualiser</button>
@@ -247,36 +247,78 @@
           <div>
             <p class="eyebrow"><span></span> Qualité</p>
             <h2>Avis publiés</h2>
-            <p>{{ reviews.length }} avis, note moyenne {{ averageRating }} / 5. Supprimez les contenus inappropriés.</p>
+            <p>{{ totalReviews }} avis au total. Supprimez les contenus inappropriés sur les véhicules et les agences.</p>
           </div>
         </div>
 
-        <div class="review-grid">
-          <article class="review-card" *ngFor="let review of reviews">
-            <div class="review-top">
-              <div>
-                <strong>{{ review.userName }}</strong>
-                <span class="review-stars">{{ ratingText(review.rating) }}</span>
+        <div class="review-group">
+          <div class="review-group-heading">
+            <h3>Avis véhicules</h3>
+            <p>{{ reviews.length }} avis, note moyenne {{ averageRating }} / 5</p>
+          </div>
+
+          <div class="review-grid">
+            <article class="review-card" *ngFor="let review of reviews">
+              <div class="review-top">
+                <div>
+                  <strong>{{ review.userName }}</strong>
+                  <span class="review-stars">{{ ratingText(review.rating) }}</span>
+                </div>
+                <time>{{ formatDate(review.createdAt) }}</time>
               </div>
-              <time>{{ formatDate(review.createdAt) }}</time>
-            </div>
-            <p class="review-vehicle">{{ review.vehicleLabel }} · véhicule #{{ review.vehicleId }}</p>
-            <p class="review-comment" *ngIf="review.comment">{{ review.comment }}</p>
-            <p class="review-comment review-comment--empty" *ngIf="!review.comment">Aucun commentaire.</p>
-            <button
-              type="button"
-              class="delete-button"
-              [disabled]="deletingReviewId === review.id"
-              (click)="deleteReview(review)">
-              {{ deletingReviewId === review.id ? 'Suppression…' : 'Supprimer cet avis' }}
-            </button>
-          </article>
+              <p class="review-vehicle">{{ review.vehicleLabel }} · véhicule #{{ review.vehicleId }}</p>
+              <p class="review-comment" *ngIf="review.comment">{{ review.comment }}</p>
+              <p class="review-comment review-comment--empty" *ngIf="!review.comment">Aucun commentaire.</p>
+              <button
+                type="button"
+                class="delete-button"
+                [disabled]="deletingReviewId === review.id"
+                (click)="deleteReview(review)">
+                {{ deletingReviewId === review.id ? 'Suppression…' : 'Supprimer cet avis' }}
+              </button>
+            </article>
+          </div>
+
+          <div class="empty-state" *ngIf="reviews.length === 0">
+            <span aria-hidden="true">☆</span>
+            <h3>Aucun avis véhicule publié.</h3>
+            <p>Les retours des clients apparaîtront ici pour modération.</p>
+          </div>
         </div>
 
-        <div class="empty-state" *ngIf="reviews.length === 0">
-          <span aria-hidden="true">☆</span>
-          <h3>Aucun avis publié.</h3>
-          <p>Les retours des clients apparaîtront ici pour modération.</p>
+        <div class="review-group">
+          <div class="review-group-heading">
+            <h3>Avis agences</h3>
+            <p>{{ agencyReviews.length }} avis, note moyenne {{ averageAgencyRating }} / 5</p>
+          </div>
+
+          <div class="review-grid">
+            <article class="review-card" *ngFor="let review of agencyReviews">
+              <div class="review-top">
+                <div>
+                  <strong>{{ review.userName }}</strong>
+                  <span class="review-stars">{{ ratingText(review.rating) }}</span>
+                </div>
+                <time>{{ formatDate(review.createdAt) }}</time>
+              </div>
+              <p class="review-vehicle">{{ review.agencyName }} · agence #{{ review.agencyId }}</p>
+              <p class="review-comment" *ngIf="review.comment">{{ review.comment }}</p>
+              <p class="review-comment review-comment--empty" *ngIf="!review.comment">Aucun commentaire.</p>
+              <button
+                type="button"
+                class="delete-button"
+                [disabled]="deletingAgencyReviewId === review.id"
+                (click)="deleteAgencyReview(review)">
+                {{ deletingAgencyReviewId === review.id ? 'Suppression…' : 'Supprimer cet avis' }}
+              </button>
+            </article>
+          </div>
+
+          <div class="empty-state" *ngIf="agencyReviews.length === 0">
+            <span aria-hidden="true">☆</span>
+            <h3>Aucun avis agence publié.</h3>
+            <p>Les retours des clients sur les agences apparaîtront ici pour modération.</p>
+          </div>
         </div>
       </section>
     </ng-container>
