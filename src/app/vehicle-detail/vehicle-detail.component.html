@@ -58,23 +58,57 @@
             <div><span>Agence</span><strong>{{ vehicle.agencyCity }}</strong></div>
           </div>
 
+          <div class="availability-panel">
+            <div class="availability-heading">
+              <span class="availability-label">Vérifier la disponibilité</span>
+              <p>Choisissez vos dates pour savoir si ce véhicule est libre.</p>
+            </div>
+            <div class="availability-form">
+              <label class="date-field">
+                <span>Départ</span>
+                <input type="date" [(ngModel)]="startDate" [min]="minDate" (ngModelChange)="onDatesChange()" />
+              </label>
+              <label class="date-field">
+                <span>Retour</span>
+                <input type="date" [(ngModel)]="endDate" [min]="startDate || minDate" (ngModelChange)="onDatesChange()" />
+              </label>
+              <button
+                class="button button--dark availability-button"
+                type="button"
+                [disabled]="!hasDateRange || availabilityStatus === 'checking'"
+                (click)="checkAvailability()">
+                {{ availabilityStatus === 'checking' ? 'Vérification…' : 'Vérifier' }}
+              </button>
+            </div>
+            <p
+              class="availability-feedback"
+              [class.availability-feedback--ok]="availabilityStatus === 'available'"
+              [class.availability-feedback--no]="availabilityStatus === 'unavailable'"
+              [class.availability-feedback--error]="availabilityStatus === 'error'"
+              *ngIf="availabilityStatus === 'available' || availabilityStatus === 'unavailable' || availabilityStatus === 'error'">
+              <span aria-hidden="true">{{ availabilityStatus === 'available' ? '✓' : (availabilityStatus === 'unavailable' ? '✕' : '!') }}</span>
+              <span>{{ availabilityMessage }}</span>
+            </p>
+          </div>
+
           <div class="booking-row">
             <p><strong>{{ vehicle.dailyPrice | number:'1.0-0' }} DT</strong><small> / jour</small></p>
-            <a *ngIf="isClient" class="button button--accent" [routerLink]="['/reservation']" [queryParams]="reservationParams">
+            <a *ngIf="isClient && isBookable" class="button button--accent" [routerLink]="['/reservation']" [queryParams]="reservationParams">
               Réserver ce véhicule <span>↗</span>
             </a>
-            <a *ngIf="!auth.isAuthenticated()" class="button button--accent" [routerLink]="['/reservation']" [queryParams]="reservationParams">
+            <a *ngIf="isClient && !isBookable" class="button button--accent" routerLink="/recherche" [queryParams]="alternativeParams">
+              Voir les véhicules libres <span>↗</span>
+            </a>
+            <a *ngIf="!auth.isAuthenticated() && isBookable" class="button button--accent" [routerLink]="['/reservation']" [queryParams]="reservationParams">
               Se connecter pour réserver <span>↗</span>
             </a>
+            <span *ngIf="!auth.isAuthenticated() && !isBookable" class="agency-note">
+              Ce véhicule n'est pas disponible à la réservation actuellement.
+            </span>
             <span *ngIf="auth.isAuthenticated() && !isClient" class="agency-note">
               Seuls les clients peuvent réserver un véhicule.
             </span>
           </div>
-
-          <p class="booking-dates" *ngIf="hasDateRange">
-            ◷ Disponibilité demandée du <strong>{{ startDate | date:'dd/MM/yyyy' }}</strong>
-            au <strong>{{ endDate | date:'dd/MM/yyyy' }}</strong>. Ces dates seront reprises lors d'une réservation.
-          </p>
         </div>
       </div>
 

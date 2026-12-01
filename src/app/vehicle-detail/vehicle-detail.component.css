@@ -45,6 +45,21 @@
 .specs-grid div { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; background: #fffdfa; }
 .specs-grid span { color: #69737b; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .specs-grid strong { font-size: 12px; }
+.availability-panel { margin-top: 26px; padding: 18px; border: 1px solid #e3e1da; background: #fffdfa; }
+.availability-heading { display: flex; flex-direction: column; gap: 4px; }
+.availability-label { color: #69737b; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.availability-heading p { margin: 0; color: #69737b; font-size: 11px; line-height: 1.5; }
+.availability-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: 10px; align-items: end; margin-top: 14px; }
+.date-field { display: flex; flex-direction: column; gap: 5px; }
+.date-field span { color: #69737b; font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.date-field input { width: 100%; padding: 10px 9px; border: 1px solid #d5d4ce; border-radius: 2px; background: #fff; color: #17212b; font-family: inherit; font-size: 11px; outline: none; }
+.date-field input:focus { border-color: #e85c32; }
+.availability-button { padding: 10px 16px; white-space: nowrap; }
+.availability-feedback { display: flex; align-items: flex-start; gap: 8px; margin: 12px 0 0; padding: 10px 12px; border: 1px solid #d5d4ce; font-size: 11px; line-height: 1.5; }
+.availability-feedback > span:first-child { font-weight: 700; }
+.availability-feedback--ok { border-color: #b9d8bd; background: #f1f8f2; color: #246b36; }
+.availability-feedback--no { border-color: #e7b8a8; background: #fff4ef; color: #a53b1b; }
+.availability-feedback--error { background: #f7f5f0; color: #69737b; }
 .booking-row { display: flex; align-items: center; flex-wrap: wrap; gap: 20px; margin-top: 30px; padding-top: 24px; border-top: 1px solid #deddd7; }
 .booking-row p { margin: 0; }
 .booking-row strong { font-family: 'Space Grotesk', sans-serif; font-size: 28px; letter-spacing: -1px; }
@@ -57,8 +72,6 @@
 .button--dark:hover { background: #e85c32; }
 .button:disabled { opacity: .6; cursor: not-allowed; }
 .agency-note { color: #69737b; font-size: 11px; font-style: italic; }
-.booking-dates { margin: 14px 0 0; color: #69737b; font-size: 11px; line-height: 1.6; }
-.booking-dates strong { color: #17212b; font-weight: 700; }
 
 .reviews-section { margin-top: 74px; padding-top: 48px; border-top: 1px solid #deddd7; }
 .reviews-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; }
@@ -118,6 +131,8 @@
   .detail-content { padding-top: 24px; }
   .vehicle-visual, .vehicle-visual img { min-height: 260px; }
   .specs-grid { grid-template-columns: repeat(2, 1fr); }
+  .availability-form { grid-template-columns: 1fr; }
+  .availability-button { width: 100%; }
   .booking-row { align-items: flex-start; flex-direction: column; }
   .reviews-heading { align-items: flex-start; flex-direction: column; gap: 14px; }
   .reviews-score { align-items: flex-start; }

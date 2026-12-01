@@ -17,6 +17,8 @@ import {
 } from '../vehicle/vehicle.models';
 import { VehicleService } from '../vehicle/vehicle.service';
 
+type AvailabilityStatus = 'idle' | 'checking' | 'available' | 'unavailable' | 'error';
+
 @Component({
   selector: 'app-vehicle-detail',
   standalone: true,
@@ -46,6 +48,8 @@ export class VehicleDetailComponent implements OnInit {
   reviewSuccess = '';
   submittingReview = false;
   deletingReview = false;
+  availabilityStatus: AvailabilityStatus = 'idle';
+  availabilityMessage = '';
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -91,6 +95,22 @@ export class VehicleDetailComponent implements OnInit {
     return { vehicleId: this.vehicleId ?? '', ...this.dateParams() };
   }
 
+  get isBookable(): boolean {
+    return this.vehicle?.status === 'AVAILABLE' && this.availabilityStatus !== 'unavailable';
+  }
+
+  get alternativeParams(): Record<string, string> {
+    const params: Record<string, string> = {};
+    if (this.vehicle?.city) {
+      params['city'] = this.vehicle.city;
+    }
+    if (this.hasDateRange) {
+      params['startDate'] = this.startDate;
+      params['endDate'] = this.endDate;
+    }
+    return params;
+  }
+
   dateParams(): Record<string, string> {
     if (!this.hasDateRange) {
       return {};
@@ -114,6 +134,49 @@ export class VehicleDetailComponent implements OnInit {
     if (this.vehicle) {
       this.favoriteService.toggle(this.vehicle.id);
     }
+  }
+
+  onDatesChange(): void {
+    this.availabilityStatus = 'idle';
+    this.availabilityMessage = '';
+  }
+
+  checkAvailability(): void {
+    if (!this.vehicle || !this.hasDateRange || this.availabilityStatus === 'checking') {
+      return;
+    }
+
+    if (this.vehicle.status !== 'AVAILABLE') {
+      this.availabilityStatus = 'unavailable';
+      this.availabilityMessage = 'Ce véhicule n’est pas proposé à la réservation pour le moment.';
+      return;
+    }
+
+    const vehicleId = this.vehicle.id;
+    this.availabilityStatus = 'checking';
+    this.availabilityMessage = '';
+
+    this.vehicleService.search({
+      agencyId: this.vehicle.agencyId,
+      startDate: this.startDate,
+      endDate: this.endDate
+    }).subscribe({
+      next: vehicles => {
+        const available = vehicles.some(vehicle => vehicle.id === vehicleId);
+        this.availabilityStatus = available ? 'available' : 'unavailable';
+        this.availabilityMessage = available
+          ? `Ce véhicule est libre du ${this.formatDate(this.startDate)} au ${this.formatDate(this.endDate)}.`
+          : `Ce véhicule est déjà réservé du ${this.formatDate(this.startDate)} au ${this.formatDate(this.endDate)}.`;
+        this.syncDatesInUrl();
+      },
+      error: error => {
+        this.availabilityStatus = 'error';
+        this.availabilityMessage = readErrorMessage(
+          error,
+          'Impossible de vérifier la disponibilité pour le moment.'
+        );
+      }
+    });
   }
 
   submitReview(): void {
@@ -228,6 +291,9 @@ export class VehicleDetailComponent implements OnInit {
       next: vehicle => {
         this.vehicle = vehicle;
         this.loading = false;
+        if (this.hasDateRange) {
+          this.checkAvailability();
+        }
       },
       error: error => {
         this.loading = false;
@@ -274,6 +340,14 @@ export class VehicleDetailComponent implements OnInit {
     }
     this.startDate = startDate;
     this.endDate = endDate;
+  }
+
+  private syncDatesInUrl(): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { startDate: this.startDate, endDate: this.endDate },
+      replaceUrl: true
+    });
   }
 
   private today(): string {
