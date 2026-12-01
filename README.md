@@ -38,7 +38,7 @@ Toutes les requêtes passent par la gateway. Le jeton JWT est ajouté automatiqu
 
 | Route | Accès | Contenu |
 | --- | --- | --- |
-| `/` | public | Accueil, vitrine de la flotte et meilleures agences notées |
+| `/` | public | Accueil, recherche rapide, vitrine de la flotte et meilleures agences notées |
 | `/recherche` | public | Recherche, filtres et disponibilité par dates |
 | `/vehicule/:id` | public | Fiche véhicule, favoris et avis |
 | `/agences` | public | Annuaire des agences, notes et flotte |
@@ -49,6 +49,8 @@ Toutes les requêtes passent par la gateway. Le jeton JWT est ajouté automatiqu
 | `/agence` | agence | Espace agence |
 | `/admin` | admin | Espace administrateur |
 | `/profil` | authentifié | Profil et mot de passe |
+
+La recherche de l'accueil transmet `city`, `startDate` et `endDate` à `/recherche`, qui préremplit ses filtres et synchronise ces paramètres dans l'URL.
 
 ## Organisation
 
