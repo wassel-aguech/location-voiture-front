@@ -46,6 +46,9 @@ export class RechercheComponent implements OnInit {
   selectedCategory: VehicleCategory | 'ALL' = 'ALL';
   city = '';
   maxPrice: number | null = null;
+  startDate = '';
+  endDate = '';
+  readonly minDate = this.today();
   loading = false;
   errorMessage = '';
 
@@ -76,10 +79,20 @@ export class RechercheComponent implements OnInit {
     this.loading = true;
     this.errorMessage = '';
 
+    const rangeError = this.dateRangeError();
+    if (rangeError) {
+      this.vehicles = [];
+      this.loading = false;
+      this.errorMessage = rangeError;
+      return;
+    }
+
     this.vehicleService.search({
       city: this.city.trim() || undefined,
       category: this.selectedCategory === 'ALL' ? undefined : this.selectedCategory,
-      maxPrice: this.maxPrice ?? undefined
+      maxPrice: this.maxPrice ?? undefined,
+      startDate: this.startDate || undefined,
+      endDate: this.endDate || undefined
     }).subscribe({
       next: vehicles => {
         this.vehicles = vehicles;
@@ -98,7 +111,22 @@ export class RechercheComponent implements OnInit {
     this.city = '';
     this.maxPrice = null;
     this.selectedCategory = 'ALL';
+    this.startDate = '';
+    this.endDate = '';
     this.loadVehicles();
+  }
+
+  get hasDateRange(): boolean {
+    return !!this.startDate && !!this.endDate && this.endDate > this.startDate;
+  }
+
+  reservationParams(vehicle: Vehicle): Record<string, string | number> {
+    const params: Record<string, string | number> = { vehicleId: vehicle.id };
+    if (this.hasDateRange) {
+      params['startDate'] = this.startDate;
+      params['endDate'] = this.endDate;
+    }
+    return params;
   }
 
   categoryLabel(vehicle: Vehicle): string {
@@ -145,6 +173,26 @@ export class RechercheComponent implements OnInit {
     this.favoriteService.clear();
     this.auth.logout();
     this.router.navigate(['/']);
+  }
+
+  private dateRangeError(): string {
+    if (!this.startDate && !this.endDate) {
+      return '';
+    }
+    if (!this.startDate || !this.endDate) {
+      return 'Choisissez une date de départ et une date de retour pour vérifier la disponibilité.';
+    }
+    if (this.endDate <= this.startDate) {
+      return 'La date de retour doit être postérieure à la date de départ.';
+    }
+    return '';
+  }
+
+  private today(): string {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${now.getFullYear()}-${month}-${day}`;
   }
 
   private loadRatings(): void {

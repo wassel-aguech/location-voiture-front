@@ -50,6 +50,8 @@ export interface VehicleFilters {
   fuel?: FuelType;
   maxPrice?: number;
   agencyId?: number;
+  startDate?: string;
+  endDate?: string;
 }
 
 export const CATEGORY_LABELS: Record<VehicleCategory, string> = {

@@ -20,6 +20,8 @@ export class VehicleService {
     if (filters.fuel) params = params.set('fuel', filters.fuel);
     if (filters.maxPrice) params = params.set('maxPrice', String(filters.maxPrice));
     if (filters.agencyId) params = params.set('agencyId', String(filters.agencyId));
+    if (filters.startDate) params = params.set('startDate', filters.startDate);
+    if (filters.endDate) params = params.set('endDate', filters.endDate);
 
     return this.http.get<Vehicle[]>(this.apiUrl, { params });
   }

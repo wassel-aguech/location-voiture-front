@@ -57,6 +57,7 @@ export class ReservationComponent implements OnInit {
     this.route.queryParamMap.subscribe(params => {
       const rawId = params.get('vehicleId');
       this.vehicleId = rawId ? Number(rawId) : null;
+      this.prefillDates(params.get('startDate'), params.get('endDate'));
 
       if (!this.vehicleId || Number.isNaN(this.vehicleId)) {
         this.errorMessage = 'Aucun véhicule sélectionné. Choisissez une voiture dans la flotte.';
@@ -161,6 +162,17 @@ export class ReservationComponent implements OnInit {
         this.errorMessage = readErrorMessage(error, 'Ce véhicule est introuvable.');
       }
     });
+  }
+
+  private prefillDates(startDate: string | null, endDate: string | null): void {
+    if (!startDate || !endDate) {
+      return;
+    }
+    if (startDate < this.minDate || endDate <= startDate) {
+      return;
+    }
+    this.startDate = startDate;
+    this.endDate = endDate;
   }
 
   private today(): string {
