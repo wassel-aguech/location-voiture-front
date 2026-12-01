@@ -40,7 +40,7 @@ Toutes les requêtes passent par la gateway. Le jeton JWT est ajouté automatiqu
 | --- | --- | --- |
 | `/` | public | Accueil, recherche rapide, vitrine de la flotte et meilleures agences notées |
 | `/recherche` | public | Recherche, filtres (ville, catégorie, boîte, carburant, budget), tri et disponibilité par dates |
-| `/vehicule/:id` | public | Fiche véhicule, favoris et avis |
+| `/vehicule/:id` | public | Fiche véhicule, vérification de disponibilité par dates, favoris et avis |
 | `/agences` | public | Annuaire des agences, notes et flotte |
 | `/agences/:id` | public | Fiche agence, flotte avec vérification des disponibilités et avis clients |
 | `/connexion`, `/inscription` | public | Authentification |
@@ -57,6 +57,8 @@ Les résultats peuvent être triés par pertinence, prix croissant, prix décroi
 Les filtres ville, catégorie, boîte de vitesses, carburant, budget et dates sont appliqués côté API et synchronisés dans l'URL (`city`, `category`, `transmission`, `fuel`, `maxPrice`, `startDate`, `endDate`).
 
 Les dates choisies dans la recherche, sur la fiche d'une agence ou sur la fiche d'un véhicule sont conservées dans l'URL et reprises dans le tunnel de réservation. Un visiteur non connecté est redirigé vers la connexion, puis revient directement sur sa réservation avec les dates choisies.
+
+Sur la fiche d'un véhicule, le visiteur peut choisir ses dates et vérifier la disponibilité sans repasser par la recherche. Le contrôle s'appuie sur les réservations existantes. Si le véhicule est déjà pris, un lien propose les véhicules libres dans la même ville sur la même période. Les dates vérifiées sont ajoutées à l'URL et reprises par le bouton de réservation.
 
 ## Organisation
 
