@@ -13,6 +13,8 @@ import {
   DEFAULT_VEHICLE_IMAGE,
   FUEL_LABELS,
   TRANSMISSION_LABELS,
+  FuelType,
+  Transmission,
   Vehicle,
   VehicleCategory
 } from '../vehicle/vehicle.models';
@@ -45,7 +47,8 @@ export class RechercheComponent implements OnInit {
     { label: 'Berline', value: 'BERLINE' },
     { label: 'SUV', value: 'SUV' },
     { label: 'Premium', value: 'PREMIUM' },
-    { label: 'Monospace', value: 'MONOSPACE' }
+    { label: 'Monospace', value: 'MONOSPACE' },
+    { label: 'Utilitaire', value: 'UTILITAIRE' }
   ];
   readonly sortOptions: SortOption[] = [
     { label: 'Pertinence', value: 'RELEVANCE' },
@@ -53,11 +56,15 @@ export class RechercheComponent implements OnInit {
     { label: 'Prix décroissant', value: 'PRICE_DESC' },
     { label: 'Meilleure note', value: 'RATING_DESC' }
   ];
+  readonly transmissions = Object.keys(TRANSMISSION_LABELS) as Transmission[];
+  readonly fuels = Object.keys(FUEL_LABELS) as FuelType[];
 
   vehicles: Vehicle[] = [];
   sortBy: SortValue = 'RELEVANCE';
   ratings: Record<number, VehicleRating> = {};
   selectedCategory: VehicleCategory | 'ALL' = 'ALL';
+  selectedTransmission: Transmission | 'ALL' = 'ALL';
+  selectedFuel: FuelType | 'ALL' = 'ALL';
   city = '';
   maxPrice: number | null = null;
   startDate = '';
@@ -84,7 +91,11 @@ export class RechercheComponent implements OnInit {
       this.city = params.get('city') ?? '';
       this.startDate = params.get('startDate') ?? '';
       this.endDate = params.get('endDate') ?? '';
+      this.selectedCategory = this.parseCategory(params.get('category'));
+      this.maxPrice = this.parseMaxPrice(params.get('maxPrice'));
       this.sortBy = this.parseSort(params.get('sort'));
+      this.selectedTransmission = this.parseTransmission(params.get('transmission'));
+      this.selectedFuel = this.parseFuel(params.get('fuel'));
       this.loadRatings();
       this.loadVehicles();
       this.favoriteService.load();
@@ -112,6 +123,8 @@ export class RechercheComponent implements OnInit {
     this.vehicleService.search({
       city: this.city.trim() || undefined,
       category: this.selectedCategory === 'ALL' ? undefined : this.selectedCategory,
+      transmission: this.selectedTransmission === 'ALL' ? undefined : this.selectedTransmission,
+      fuel: this.selectedFuel === 'ALL' ? undefined : this.selectedFuel,
       maxPrice: this.maxPrice ?? undefined,
       startDate: this.startDate || undefined,
       endDate: this.endDate || undefined
@@ -132,6 +145,8 @@ export class RechercheComponent implements OnInit {
     this.city = '';
     this.maxPrice = null;
     this.selectedCategory = 'ALL';
+    this.selectedTransmission = 'ALL';
+    this.selectedFuel = 'ALL';
     this.startDate = '';
     this.endDate = '';
     this.sortBy = 'RELEVANCE';
@@ -202,6 +217,14 @@ export class RechercheComponent implements OnInit {
     return FUEL_LABELS[vehicle.fuel] ?? vehicle.fuel;
   }
 
+  transmissionName(value: Transmission): string {
+    return TRANSMISSION_LABELS[value];
+  }
+
+  fuelName(value: FuelType): string {
+    return FUEL_LABELS[value];
+  }
+
   imageFor(vehicle: Vehicle): string {
     return vehicle.imageUrl || DEFAULT_VEHICLE_IMAGE;
   }
@@ -254,6 +277,24 @@ export class RechercheComponent implements OnInit {
     return option ? option.value : 'RELEVANCE';
   }
 
+  private parseCategory(value: string | null): VehicleCategory | 'ALL' {
+    const option = this.categories.find(item => item.value === value);
+    return option ? option.value : 'ALL';
+  }
+
+  private parseMaxPrice(value: string | null): number | null {
+    const price = Number(value);
+    return Number.isFinite(price) && price > 0 ? price : null;
+  }
+
+  private parseTransmission(value: string | null): Transmission | 'ALL' {
+    return this.transmissions.includes(value as Transmission) ? value as Transmission : 'ALL';
+  }
+
+  private parseFuel(value: string | null): FuelType | 'ALL' {
+    return this.fuels.includes(value as FuelType) ? value as FuelType : 'ALL';
+  }
+
   private ratingScore(vehicle: Vehicle): number {
     return this.ratings[vehicle.id]?.averageRating ?? 0;
   }
@@ -274,8 +315,12 @@ export class RechercheComponent implements OnInit {
       relativeTo: this.route,
       queryParams: {
         city: this.city.trim() || null,
+        category: this.selectedCategory === 'ALL' ? null : this.selectedCategory,
+        maxPrice: this.maxPrice ?? null,
         startDate: this.startDate || null,
         endDate: this.endDate || null,
+        transmission: this.selectedTransmission === 'ALL' ? null : this.selectedTransmission,
+        fuel: this.selectedFuel === 'ALL' ? null : this.selectedFuel,
         sort: this.sortBy === 'RELEVANCE' ? null : this.sortBy
       },
       replaceUrl: true

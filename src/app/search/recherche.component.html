@@ -59,6 +59,20 @@
           <span>Budget max / jour</span>
           <input type="number" min="1" [(ngModel)]="maxPrice" placeholder="200" (keyup.enter)="loadVehicles()" />
         </label>
+        <label class="compact-field">
+          <span>Boîte</span>
+          <select [(ngModel)]="selectedTransmission">
+            <option value="ALL">Toutes</option>
+            <option *ngFor="let transmission of transmissions" [value]="transmission">{{ transmissionName(transmission) }}</option>
+          </select>
+        </label>
+        <label class="compact-field">
+          <span>Carburant</span>
+          <select [(ngModel)]="selectedFuel">
+            <option value="ALL">Tous</option>
+            <option *ngFor="let fuel of fuels" [value]="fuel">{{ fuelName(fuel) }}</option>
+          </select>
+        </label>
         <button class="filter-apply" type="button" (click)="loadVehicles()">Filtrer</button>
         <button class="filter-reset" type="button" (click)="resetFilters()">Réinitialiser</button>
       </div>
