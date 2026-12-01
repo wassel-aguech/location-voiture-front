@@ -57,6 +57,8 @@
 .button--dark:hover { background: #e85c32; }
 .button:disabled { opacity: .6; cursor: not-allowed; }
 .agency-note { color: #69737b; font-size: 11px; font-style: italic; }
+.booking-dates { margin: 14px 0 0; color: #69737b; font-size: 11px; line-height: 1.6; }
+.booking-dates strong { color: #17212b; font-weight: 700; }
 
 .reviews-section { margin-top: 74px; padding-top: 48px; border-top: 1px solid #deddd7; }
 .reviews-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; }

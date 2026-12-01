@@ -6,7 +6,7 @@
         <span>driveo<span class="brand-dot">.</span></span>
       </a>
       <div class="header-links">
-        <a routerLink="/recherche">Toute la flotte</a>
+        <a routerLink="/recherche" [queryParams]="dateParams()">Toute la flotte</a>
         <a routerLink="/agences">Agences</a>
         <a *ngIf="auth.isAuthenticated()" [routerLink]="dashboardLink()">Mon espace</a>
         <a *ngIf="auth.isAuthenticated()" routerLink="/profil">Mon profil</a>
@@ -17,7 +17,7 @@
   </header>
 
   <section class="container detail-content">
-    <a routerLink="/recherche" class="back-link">← Retour à la flotte</a>
+    <a routerLink="/recherche" [queryParams]="dateParams()" class="back-link">← Retour à la flotte</a>
 
     <p class="feedback feedback--error" *ngIf="errorMessage">{{ errorMessage }}</p>
     <p class="feedback feedback--loading" *ngIf="loading">Chargement du véhicule…</p>
@@ -38,7 +38,7 @@
         </div>
 
         <div class="vehicle-info">
-          <p class="eyebrow"><span></span> <a [routerLink]="['/agences', vehicle.agencyId]" class="agency-link">{{ vehicle.agencyName }}</a> · {{ vehicle.city }}</p>
+          <p class="eyebrow"><span></span> <a [routerLink]="['/agences', vehicle.agencyId]" [queryParams]="dateParams()" class="agency-link">{{ vehicle.agencyName }}</a> · {{ vehicle.city }}</p>
           <h1>{{ vehicle.label }}</h1>
           <div class="rating-row">
             <span class="stars">{{ ratingText(summary.averageRating) }}</span>
@@ -60,16 +60,21 @@
 
           <div class="booking-row">
             <p><strong>{{ vehicle.dailyPrice | number:'1.0-0' }} DT</strong><small> / jour</small></p>
-            <a *ngIf="isClient" class="button button--accent" [routerLink]="['/reservation']" [queryParams]="{ vehicleId: vehicle.id }">
+            <a *ngIf="isClient" class="button button--accent" [routerLink]="['/reservation']" [queryParams]="reservationParams">
               Réserver ce véhicule <span>↗</span>
             </a>
-            <a *ngIf="!auth.isAuthenticated()" class="button button--accent" routerLink="/connexion">
+            <a *ngIf="!auth.isAuthenticated()" class="button button--accent" [routerLink]="['/reservation']" [queryParams]="reservationParams">
               Se connecter pour réserver <span>↗</span>
             </a>
             <span *ngIf="auth.isAuthenticated() && !isClient" class="agency-note">
               Seuls les clients peuvent réserver un véhicule.
             </span>
           </div>
+
+          <p class="booking-dates" *ngIf="hasDateRange">
+            ◷ Disponibilité demandée du <strong>{{ startDate | date:'dd/MM/yyyy' }}</strong>
+            au <strong>{{ endDate | date:'dd/MM/yyyy' }}</strong>. Ces dates seront reprises lors d'une réservation.
+          </p>
         </div>
       </div>
 

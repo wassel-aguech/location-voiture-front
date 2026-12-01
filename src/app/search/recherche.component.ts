@@ -127,12 +127,14 @@ export class RechercheComponent implements OnInit {
   }
 
   reservationParams(vehicle: Vehicle): Record<string, string | number> {
-    const params: Record<string, string | number> = { vehicleId: vehicle.id };
-    if (this.hasDateRange) {
-      params['startDate'] = this.startDate;
-      params['endDate'] = this.endDate;
+    return { vehicleId: vehicle.id, ...this.dateParams() };
+  }
+
+  dateParams(): Record<string, string> {
+    if (!this.hasDateRange) {
+      return {};
     }
-    return params;
+    return { startDate: this.startDate, endDate: this.endDate };
   }
 
   categoryLabel(vehicle: Vehicle): string {

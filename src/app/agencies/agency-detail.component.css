@@ -63,6 +63,23 @@
 .ghost-link span { margin-left: 6px; color: #e85c32; }
 .ghost-link:hover { color: #e85c32; }
 
+.availability-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px; margin-top: 26px; padding: 18px 20px; border: 1px solid #ecebe6; background: #fffdfa; }
+.availability-title { display: flex; align-items: center; gap: 12px; }
+.availability-icon { display: grid; place-items: center; flex: 0 0 auto; width: 38px; height: 38px; background: #f7f5f0; color: #e85c32; font-size: 18px; }
+.availability-title strong { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 14px; letter-spacing: -.3px; }
+.availability-title small { display: block; margin-top: 3px; color: #69737b; font-size: 10px; }
+.availability-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.availability-fields label { display: flex; flex-direction: column; gap: 5px; }
+.availability-fields label span { color: #8b949b; font-size: 8px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.availability-fields input { height: 38px; padding: 0 10px; border: 1px solid #deddd7; background: white; color: #17212b; font-family: inherit; font-size: 11px; }
+.availability-fields input:focus { outline: 2px solid rgba(232,92,50,.25); outline-offset: 1px; border-color: #e85c32; }
+.availability-fields .button { height: 38px; padding: 0 16px; }
+.availability-reset { height: 38px; padding: 0 12px; border: 1px solid #deddd7; background: transparent; color: #69737b; font-size: 10px; font-weight: 700; cursor: pointer; }
+.availability-reset:hover { border-color: #e85c32; color: #e85c32; }
+.availability-error { flex-basis: 100%; margin: 0; color: #a53b1b; font-size: 11px; }
+.availability-summary { margin: 16px 0 0; color: #69737b; font-size: 11px; }
+.availability-summary strong { color: #17212b; }
+
 .vehicle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 26px; }
 .vehicle-card { display: flex; flex-direction: column; background: #fffdfa; border: 1px solid #ecebe6; overflow: hidden; transition: transform .2s ease, box-shadow .2s ease; }
 .vehicle-card:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(23,33,43,.07); }
@@ -153,6 +170,9 @@
   .hero-stats div { min-width: 0; }
   .agency-facts { grid-template-columns: 1fr; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .availability-bar { align-items: stretch; flex-direction: column; }
+  .availability-fields { align-items: stretch; flex-direction: column; }
+  .availability-fields label, .availability-fields input, .availability-fields .button, .availability-reset { width: 100%; }
   .vehicle-grid { grid-template-columns: 1fr; }
   .reviews-heading { align-items: flex-start; flex-direction: column; gap: 14px; }
   .reviews-score { align-items: flex-start; }

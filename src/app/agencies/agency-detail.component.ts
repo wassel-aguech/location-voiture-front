@@ -2,7 +2,6 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { catchError, forkJoin, of } from 'rxjs';
 import { Agency } from '../agency/agency.models';
 import { AgencyService } from '../agency/agency.service';
 import { AuthService } from '../auth/auth.service';
@@ -29,6 +28,7 @@ import { VehicleService } from '../vehicle/vehicle.service';
 export class AgencyDetailComponent implements OnInit {
   readonly auth: AuthService;
   readonly stars = [1, 2, 3, 4, 5];
+  readonly minDate = this.today();
 
   agency: Agency | null = null;
   vehicles: Vehicle[] = [];
@@ -36,8 +36,12 @@ export class AgencyDetailComponent implements OnInit {
   summary: ReviewSummary = { averageRating: 0, reviewCount: 0 };
   myReview: AgencyReview | null = null;
   reviewForm = { rating: 5, comment: '' };
+  startDate = '';
+  endDate = '';
   loading = true;
+  fleetLoading = false;
   errorMessage = '';
+  availabilityError = '';
   reviewsLoading = false;
   reviewError = '';
   reviewSuccess = '';
@@ -68,9 +72,19 @@ export class AgencyDetailComponent implements OnInit {
       return;
     }
 
+    const params = this.route.snapshot.queryParamMap;
+    this.prefillDates(params.get('startDate'), params.get('endDate'));
+
     this.load(id);
+    this.loadVehicles(id);
     this.loadReviews(id);
     this.loadSummary(id);
+  }
+
+  get hasDateRange(): boolean {
+    return !!this.startDate && !!this.endDate
+      && this.startDate >= this.minDate
+      && this.endDate > this.startDate;
   }
 
   get isClient(): boolean {
@@ -86,6 +100,32 @@ export class AgencyDetailComponent implements OnInit {
       return null;
     }
     return Math.min(...this.vehicles.map(vehicle => vehicle.dailyPrice));
+  }
+
+  dateParams(): Record<string, string> {
+    if (!this.hasDateRange) {
+      return {};
+    }
+    return { startDate: this.startDate, endDate: this.endDate };
+  }
+
+  applyDates(): void {
+    const error = this.dateRangeError();
+    if (error) {
+      this.availabilityError = error;
+      return;
+    }
+    this.availabilityError = '';
+    this.syncQueryParams();
+    this.loadVehicles();
+  }
+
+  resetDates(): void {
+    this.startDate = '';
+    this.endDate = '';
+    this.availabilityError = '';
+    this.syncQueryParams();
+    this.loadVehicles();
   }
 
   categoryLabel(vehicle: Vehicle): string {
@@ -245,13 +285,9 @@ export class AgencyDetailComponent implements OnInit {
     this.loading = true;
     this.errorMessage = '';
 
-    forkJoin({
-      agency: this.agencyService.get(id),
-      vehicles: this.vehicleService.search({ agencyId: id }).pipe(catchError(() => of([] as Vehicle[])))
-    }).subscribe({
-      next: ({ agency, vehicles }) => {
+    this.agencyService.get(id).subscribe({
+      next: agency => {
         this.agency = agency;
-        this.vehicles = vehicles;
         this.loading = false;
       },
       error: error => {
@@ -259,5 +295,73 @@ export class AgencyDetailComponent implements OnInit {
         this.errorMessage = readErrorMessage(error, 'Cette agence est introuvable.');
       }
     });
+  }
+
+  private loadVehicles(id = this.agency?.id): void {
+    if (!id) {
+      return;
+    }
+    this.fleetLoading = true;
+    this.vehicleService.search({
+      agencyId: id,
+      startDate: this.hasDateRange ? this.startDate : undefined,
+      endDate: this.hasDateRange ? this.endDate : undefined
+    }).subscribe({
+      next: vehicles => {
+        this.vehicles = vehicles;
+        this.fleetLoading = false;
+      },
+      error: error => {
+        this.vehicles = [];
+        this.fleetLoading = false;
+        this.availabilityError = readErrorMessage(
+          error, 'Impossible de charger les véhicules de cette agence.');
+      }
+    });
+  }
+
+  private prefillDates(startDate: string | null, endDate: string | null): void {
+    if (!startDate || !endDate) {
+      return;
+    }
+    if (startDate < this.minDate || endDate <= startDate) {
+      return;
+    }
+    this.startDate = startDate;
+    this.endDate = endDate;
+  }
+
+  private dateRangeError(): string {
+    if (!this.startDate && !this.endDate) {
+      return '';
+    }
+    if (!this.startDate || !this.endDate) {
+      return 'Choisissez une date de départ et une date de retour pour vérifier la disponibilité.';
+    }
+    if (this.startDate < this.minDate) {
+      return 'La date de départ ne peut pas être dans le passé.';
+    }
+    if (this.endDate <= this.startDate) {
+      return 'La date de retour doit être postérieure à la date de départ.';
+    }
+    return '';
+  }
+
+  private syncQueryParams(): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        startDate: this.hasDateRange ? this.startDate : null,
+        endDate: this.hasDateRange ? this.endDate : null
+      },
+      replaceUrl: true
+    });
+  }
+
+  private today(): string {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${now.getFullYear()}-${month}-${day}`;
   }
 }

@@ -40,7 +40,7 @@
         </div>
 
         <div class="hero-stats">
-          <div><strong>{{ vehicles.length }}</strong><span>véhicule{{ vehicles.length > 1 ? 's' : '' }} disponible{{ vehicles.length > 1 ? 's' : '' }}</span></div>
+          <div><strong>{{ vehicles.length }}</strong><span>véhicule{{ vehicles.length > 1 ? 's' : '' }} {{ hasDateRange ? 'libre' : 'disponible' }}{{ vehicles.length > 1 ? 's' : '' }}</span></div>
           <div><strong>{{ minPrice !== null ? (minPrice | number:'1.0-0') + ' DT' : '—' }}</strong><span>à partir de / jour</span></div>
           <div>
             <strong>{{ summary.reviewCount > 0 ? (summary.averageRating | number:'1.1-1') : '—' }}</strong>
@@ -79,34 +79,79 @@
             <p class="eyebrow"><span></span> La flotte</p>
             <h2>Les véhicules de {{ agency.name }}</h2>
           </div>
-          <a routerLink="/recherche" class="ghost-link">Voir toute la flotte <span>↗</span></a>
+          <a routerLink="/recherche" [queryParams]="dateParams()" class="ghost-link">Voir toute la flotte <span>↗</span></a>
         </div>
 
-        <div class="vehicle-grid" *ngIf="vehicles.length > 0">
+        <form class="availability-bar" (submit)="$event.preventDefault(); applyDates()">
+          <div class="availability-title">
+            <span class="availability-icon" aria-hidden="true">◷</span>
+            <div>
+              <strong>Vérifier les disponibilités</strong>
+              <small>Choisissez vos dates pour afficher les véhicules libres.</small>
+            </div>
+          </div>
+          <div class="availability-fields">
+            <label>
+              <span>Départ</span>
+              <input type="date" name="startDate" [(ngModel)]="startDate" [min]="minDate" />
+            </label>
+            <label>
+              <span>Retour</span>
+              <input type="date" name="endDate" [(ngModel)]="endDate" [min]="startDate || minDate" />
+            </label>
+            <button class="button button--dark" type="submit" [disabled]="fleetLoading">
+              {{ fleetLoading ? 'Vérification…' : 'Vérifier' }}
+            </button>
+            <button
+              *ngIf="startDate || endDate"
+              class="availability-reset"
+              type="button"
+              (click)="resetDates()">
+              Réinitialiser
+            </button>
+          </div>
+          <p class="availability-error" *ngIf="availabilityError">{{ availabilityError }}</p>
+        </form>
+
+        <p class="availability-summary" *ngIf="hasDateRange && !fleetLoading && !availabilityError">
+          {{ vehicles.length }} véhicule{{ vehicles.length > 1 ? 's' : '' }} libre{{ vehicles.length > 1 ? 's' : '' }}
+          du {{ startDate | date:'dd/MM/yyyy' }} au {{ endDate | date:'dd/MM/yyyy' }}.
+        </p>
+
+        <p class="feedback feedback--loading" *ngIf="fleetLoading">Vérification des disponibilités…</p>
+
+        <div class="vehicle-grid" *ngIf="!fleetLoading && vehicles.length > 0">
           <article class="vehicle-card" *ngFor="let vehicle of vehicles">
-            <a [routerLink]="['/vehicule', vehicle.id]" class="vehicle-visual">
+            <a [routerLink]="['/vehicule', vehicle.id]" [queryParams]="dateParams()" class="vehicle-visual">
               <img [src]="imageFor(vehicle)" [alt]="vehicle.label" appImageFallback />
               <span class="vehicle-category">{{ categoryLabel(vehicle) }}</span>
             </a>
             <div class="vehicle-body">
-              <h3><a [routerLink]="['/vehicule', vehicle.id]">{{ vehicle.label }}</a></h3>
+              <h3><a [routerLink]="['/vehicule', vehicle.id]" [queryParams]="dateParams()">{{ vehicle.label }}</a></h3>
               <p class="vehicle-specs">
                 {{ vehicle.productionYear }} · {{ vehicle.seats }} places ·
                 {{ transmissionLabel(vehicle) }} · {{ fuelLabel(vehicle) }}
               </p>
               <div class="vehicle-footer">
                 <p><strong>{{ vehicle.dailyPrice | number:'1.0-0' }} DT</strong><small> / jour</small></p>
-                <a [routerLink]="['/vehicule', vehicle.id]" class="reserve-link">Détails <span>↗</span></a>
+                <a [routerLink]="['/vehicule', vehicle.id]" [queryParams]="dateParams()" class="reserve-link">Détails <span>↗</span></a>
               </div>
             </div>
           </article>
         </div>
 
-        <div class="empty-state" *ngIf="vehicles.length === 0">
+        <div class="empty-state" *ngIf="!fleetLoading && !availabilityError && vehicles.length === 0">
           <span aria-hidden="true">◷</span>
-          <h3>Aucun véhicule disponible.</h3>
-          <p>Cette agence n'a pas de véhicule disponible à la réservation pour le moment.</p>
-          <a routerLink="/recherche" class="button button--dark">Explorer les autres véhicules</a>
+          <h3>{{ hasDateRange ? 'Aucun véhicule libre sur cette période.' : 'Aucun véhicule disponible.' }}</h3>
+          <p>
+            {{ hasDateRange
+              ? 'Essayez d’autres dates ou consultez les autres agences du réseau.'
+              : 'Cette agence n’a pas de véhicule disponible à la réservation pour le moment.' }}
+          </p>
+          <button *ngIf="hasDateRange" class="button button--dark" type="button" (click)="resetDates()">
+            Voir toute la flotte
+          </button>
+          <a *ngIf="!hasDateRange" routerLink="/recherche" class="button button--dark">Explorer les autres véhicules</a>
         </div>
       </section>
 

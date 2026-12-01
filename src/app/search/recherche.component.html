@@ -91,8 +91,8 @@
         <div class="vehicle-body">
           <div class="vehicle-heading">
             <div>
-              <h2><a [routerLink]="['/vehicule', vehicle.id]">{{ vehicle.label }}</a></h2>
-              <p class="location">⌖ {{ vehicle.city }} · <a [routerLink]="['/agences', vehicle.agencyId]" class="agency-inline">{{ vehicle.agencyName }}</a></p>
+              <h2><a [routerLink]="['/vehicule', vehicle.id]" [queryParams]="dateParams()">{{ vehicle.label }}</a></h2>
+              <p class="location">⌖ {{ vehicle.city }} · <a [routerLink]="['/agences', vehicle.agencyId]" [queryParams]="dateParams()" class="agency-inline">{{ vehicle.agencyName }}</a></p>
               <span class="rating" *ngIf="ratingFor(vehicle) as rating">
                 ★ {{ rating.averageRating | number:'1.1-1' }} <small>({{ rating.reviewCount }} avis)</small>
               </span>
@@ -107,7 +107,7 @@
           <div class="vehicle-footer">
             <p><strong>{{ vehicle.dailyPrice | number:'1.0-0' }} DT</strong><small> / jour</small></p>
             <div class="vehicle-actions">
-              <a [routerLink]="['/vehicule', vehicle.id]" class="review-link-card">Avis</a>
+              <a [routerLink]="['/vehicule', vehicle.id]" [queryParams]="dateParams()" class="review-link-card">Avis</a>
               <a routerLink="/reservation" [queryParams]="reservationParams(vehicle)" class="reserve-link">Réserver <span>↗</span></a>
             </div>
           </div>

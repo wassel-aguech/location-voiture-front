@@ -28,12 +28,15 @@ export class VehicleDetailComponent implements OnInit {
   readonly auth: AuthService;
   readonly favoriteService: FavoriteService;
   readonly stars = [1, 2, 3, 4, 5];
+  readonly minDate = this.today();
 
   vehicle: Vehicle | null = null;
   reviews: VehicleReview[] = [];
   summary: ReviewSummary = { averageRating: 0, reviewCount: 0 };
   myReview: VehicleReview | null = null;
   reviewForm = { rating: 5, comment: '' };
+  startDate = '';
+  endDate = '';
 
   vehicleId: number | null = null;
   loading = true;
@@ -70,10 +73,29 @@ export class VehicleDetailComponent implements OnInit {
     }
 
     this.vehicleId = id;
+    const params = this.route.snapshot.queryParamMap;
+    this.prefillDates(params.get('startDate'), params.get('endDate'));
     this.favoriteService.load();
     this.loadVehicle(id);
     this.loadReviews(id);
     this.loadSummary(id);
+  }
+
+  get hasDateRange(): boolean {
+    return !!this.startDate && !!this.endDate
+      && this.startDate >= this.minDate
+      && this.endDate > this.startDate;
+  }
+
+  get reservationParams(): Record<string, string | number> {
+    return { vehicleId: this.vehicleId ?? '', ...this.dateParams() };
+  }
+
+  dateParams(): Record<string, string> {
+    if (!this.hasDateRange) {
+      return {};
+    }
+    return { startDate: this.startDate, endDate: this.endDate };
   }
 
   get isClient(): boolean {
@@ -241,5 +263,23 @@ export class VehicleDetailComponent implements OnInit {
       error: () => {
       }
     });
+  }
+
+  private prefillDates(startDate: string | null, endDate: string | null): void {
+    if (!startDate || !endDate) {
+      return;
+    }
+    if (startDate < this.minDate || endDate <= startDate) {
+      return;
+    }
+    this.startDate = startDate;
+    this.endDate = endDate;
+  }
+
+  private today(): string {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${now.getFullYear()}-${month}-${day}`;
   }
 }
