@@ -117,6 +117,9 @@
                 </div>
                 <div class="vehicle-row-actions">
                   <button type="button" class="action-link" (click)="startEditVehicle(vehicle)">Modifier</button>
+                  <button type="button" class="action-link" (click)="toggleBlocks(vehicle)">
+                    {{ blocksVehicleId === vehicle.id ? 'Masquer les indisponibilités' : 'Indisponibilités' }}
+                  </button>
                   <label class="status-select">
                     <span>Statut</span>
                     <select [value]="vehicle.status" (change)="changeVehicleStatus(vehicle, $any($event.target).value)">
@@ -124,6 +127,56 @@
                     </select>
                   </label>
                   <button type="button" class="action-link action-link--danger" (click)="deleteVehicle(vehicle)">Supprimer</button>
+                </div>
+
+                <div class="block-panel" *ngIf="blocksVehicleId === vehicle.id">
+                  <div class="block-panel-head">
+                    <div>
+                      <h4>Indisponibilités planifiées</h4>
+                      <p>Ces périodes retirent le véhicule de la recherche et apparaissent comme réservées sur son calendrier public.</p>
+                    </div>
+                    <button type="button" class="close-button" (click)="closeBlocks()" aria-label="Fermer">×</button>
+                  </div>
+
+                  <p class="feedback feedback--error" *ngIf="blockError">{{ blockError }}</p>
+                  <p class="feedback feedback--loading" *ngIf="blocksLoading">Chargement des indisponibilités…</p>
+                  <p class="block-empty" *ngIf="!blocksLoading && !blockError && blocks.length === 0">
+                    Aucune indisponibilité planifiée.
+                  </p>
+
+                  <ul class="block-list" *ngIf="!blocksLoading && blocks.length > 0">
+                    <li *ngFor="let block of blocks">
+                      <div>
+                        <strong>{{ formatDate(block.startDate) }} → {{ formatDate(block.endDate) }}</strong>
+                        <span>{{ block.reason || 'Maintenance' }}</span>
+                      </div>
+                      <button
+                        type="button"
+                        class="action-link action-link--danger"
+                        [disabled]="deletingBlockId === block.id"
+                        (click)="deleteBlock(block)">
+                        {{ deletingBlockId === block.id ? 'Suppression…' : 'Retirer' }}
+                      </button>
+                    </li>
+                  </ul>
+
+                  <form class="block-form" (ngSubmit)="saveBlock()" #blockFormRef="ngForm">
+                    <label>
+                      <span>Du</span>
+                      <input type="date" name="blockStart" [(ngModel)]="blockForm.startDate" [min]="today" required />
+                    </label>
+                    <label>
+                      <span>Au (exclu)</span>
+                      <input type="date" name="blockEnd" [(ngModel)]="blockForm.endDate" [min]="blockForm.startDate || today" required />
+                    </label>
+                    <label class="block-reason">
+                      <span>Motif</span>
+                      <input type="text" name="blockReason" [(ngModel)]="blockForm.reason" maxlength="200" placeholder="Maintenance, révision, sinistre…" />
+                    </label>
+                    <button class="button button--dark" type="submit" [disabled]="blockFormRef.invalid || savingBlock">
+                      {{ savingBlock ? 'Enregistrement…' : 'Bloquer ces dates' }}
+                    </button>
+                  </form>
                 </div>
               </div>
             </article>

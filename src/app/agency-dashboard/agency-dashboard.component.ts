@@ -17,6 +17,8 @@ import {
   TRANSMISSION_LABELS,
   VEHICLE_STATUS_LABELS,
   Vehicle,
+  VehicleBlock,
+  VehicleBlockRequest,
   VehicleCategory,
   VehicleRequest,
   VehicleStatus
@@ -60,6 +62,14 @@ export class AgencyDashboardComponent implements OnInit {
   reservationsLoading = false;
   reservationError = '';
   updatingReservationId: number | null = null;
+
+  blocksVehicleId: number | null = null;
+  blocks: VehicleBlock[] = [];
+  blocksLoading = false;
+  blockError = '';
+  savingBlock = false;
+  deletingBlockId: number | null = null;
+  blockForm: VehicleBlockRequest = this.emptyBlockForm();
 
   notifications: AppNotification[] = [];
   notificationsLoading = false;
@@ -305,9 +315,115 @@ export class AgencyDashboardComponent implements OnInit {
     this.vehicleService.delete(vehicle.id).subscribe({
       next: () => {
         this.vehicles = this.vehicles.filter(item => item.id !== vehicle.id);
+        if (this.blocksVehicleId === vehicle.id) {
+          this.closeBlocks();
+        }
       },
       error: error => {
         this.vehicleError = readErrorMessage(error, 'Impossible de supprimer ce véhicule.');
+      }
+    });
+  }
+
+  get today(): string {
+    return this.toIsoDate(new Date());
+  }
+
+  toggleBlocks(vehicle: Vehicle): void {
+    if (this.blocksVehicleId === vehicle.id) {
+      this.closeBlocks();
+      return;
+    }
+    this.blocksVehicleId = vehicle.id;
+    this.blocks = [];
+    this.blockForm = this.emptyBlockForm();
+    this.blockError = '';
+    this.loadBlocks(vehicle.id);
+  }
+
+  closeBlocks(): void {
+    this.blocksVehicleId = null;
+    this.blocks = [];
+    this.blocksLoading = false;
+    this.blockError = '';
+    this.blockForm = this.emptyBlockForm();
+  }
+
+  loadBlocks(vehicleId: number): void {
+    this.blocksLoading = true;
+    this.blockError = '';
+    this.vehicleService.blocks(vehicleId).subscribe({
+      next: blocks => {
+        if (this.blocksVehicleId !== vehicleId) {
+          return;
+        }
+        this.blocks = blocks;
+        this.blocksLoading = false;
+      },
+      error: error => {
+        if (this.blocksVehicleId !== vehicleId) {
+          return;
+        }
+        this.blocksLoading = false;
+        this.blockError = readErrorMessage(error, 'Impossible de charger les indisponibilités.');
+      }
+    });
+  }
+
+  saveBlock(): void {
+    if (this.savingBlock || this.blocksVehicleId === null
+        || !this.blockForm.startDate || !this.blockForm.endDate) {
+      return;
+    }
+
+    const vehicleId = this.blocksVehicleId;
+    this.savingBlock = true;
+    this.blockError = '';
+    const request: VehicleBlockRequest = {
+      startDate: this.blockForm.startDate,
+      endDate: this.blockForm.endDate,
+      reason: this.blockForm.reason.trim()
+    };
+
+    this.vehicleService.createBlock(vehicleId, request).subscribe({
+      next: block => {
+        if (this.blocksVehicleId === vehicleId) {
+          this.blocks = [...this.blocks, block]
+            .sort((left, right) => left.startDate.localeCompare(right.startDate));
+          this.blockForm = this.emptyBlockForm();
+        }
+        this.savingBlock = false;
+      },
+      error: error => {
+        this.savingBlock = false;
+        this.blockError = readErrorMessage(error, 'Impossible de bloquer ces dates.');
+      }
+    });
+  }
+
+  deleteBlock(block: VehicleBlock): void {
+    if (this.deletingBlockId !== null || this.blocksVehicleId === null) {
+      return;
+    }
+    if (!window.confirm(
+      `Retirer l'indisponibilité du ${this.formatDate(block.startDate)} au ${this.formatDate(block.endDate)} ?`
+    )) {
+      return;
+    }
+
+    const vehicleId = this.blocksVehicleId;
+    this.deletingBlockId = block.id;
+    this.blockError = '';
+    this.vehicleService.deleteBlock(vehicleId, block.id).subscribe({
+      next: () => {
+        if (this.blocksVehicleId === vehicleId) {
+          this.blocks = this.blocks.filter(item => item.id !== block.id);
+        }
+        this.deletingBlockId = null;
+      },
+      error: error => {
+        this.deletingBlockId = null;
+        this.blockError = readErrorMessage(error, 'Impossible de retirer cette indisponibilité.');
       }
     });
   }
@@ -450,5 +566,20 @@ export class AgencyDashboardComponent implements OnInit {
       imageUrl: '',
       status: 'AVAILABLE'
     };
+  }
+
+  private emptyBlockForm(): VehicleBlockRequest {
+    return {
+      startDate: this.toIsoDate(new Date()),
+      endDate: '',
+      reason: ''
+    };
+  }
+
+  private toIsoDate(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 }

@@ -107,6 +107,23 @@ h2 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 29px; lette
 .status-select { display: flex; align-items: center; gap: 7px; margin-left: auto; }
 .status-select > span { color: #69737b; font-size: 9px; text-transform: uppercase; letter-spacing: .06em; }
 .status-select select { padding: 5px 6px; border: 1px solid #d5d4ce; background: transparent; color: #17212b; font-size: 10px; }
+.block-panel { margin-top: 18px; padding: 18px 20px; border: 1px solid #deddd7; background: #faf8f3; }
+.block-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.block-panel-head h4 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 15px; letter-spacing: -.3px; }
+.block-panel-head p { max-width: 540px; margin: 5px 0 0; color: #69737b; font-size: 10px; line-height: 1.5; }
+.block-panel .feedback { margin: 12px 0 0; }
+.block-empty { margin: 14px 0 0; color: #69737b; font-size: 11px; }
+.block-list { display: flex; flex-direction: column; gap: 0; margin: 14px 0 0; padding: 0; list-style: none; border-top: 1px solid #ecebe6; }
+.block-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid #ecebe6; }
+.block-list li div { display: flex; flex-direction: column; gap: 3px; }
+.block-list strong { font-size: 11px; }
+.block-list span { color: #69737b; font-size: 10px; }
+.block-form { display: grid; grid-template-columns: 140px 140px minmax(160px, 1fr) auto; align-items: end; gap: 12px; margin-top: 16px; }
+.block-form label { display: flex; flex-direction: column; gap: 6px; }
+.block-form label span { color: #69737b; font-size: 9px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.block-form input { width: 100%; padding: 8px 0; border: 0; border-bottom: 1px solid #d5d4ce; background: transparent; color: #17212b; font-size: 11px; outline: 0; }
+.block-form input:focus { border-color: #e85c32; }
+.block-form .button { padding: 10px 14px; white-space: nowrap; }
 .reservation-list { display: flex; flex-direction: column; gap: 13px; margin-top: 24px; }
 .reservation-row { padding: 20px 22px; background: #fffdfa; box-shadow: 0 8px 26px rgba(23,33,43,.04); }
 .reservation-row-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
@@ -149,6 +166,8 @@ h2 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 29px; lette
   .hero-side { align-items: flex-start; width: 100%; }
   .form-grid--three { grid-template-columns: repeat(2, 1fr); }
   .vehicle-row { grid-template-columns: 140px 1fr; }
+  .block-form { grid-template-columns: 1fr 1fr; }
+  .block-reason { grid-column: span 2; }
 }
 @media (max-width: 700px) {
   .container { width: min(100% - 36px, 560px); }
@@ -165,6 +184,10 @@ h2 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 29px; lette
   .vehicle-row > img { height: 190px; }
   .vehicle-row-top { flex-direction: column; gap: 8px; }
   .vehicle-row-actions { align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+  .block-panel { padding: 16px; }
+  .block-form { grid-template-columns: 1fr; }
+  .block-reason { grid-column: auto; }
+  .block-list li { align-items: flex-start; flex-direction: column; gap: 6px; }
   .status-select { margin-left: 0; }
   .reservation-row-top { flex-direction: column; gap: 9px; }
   .reservation-client { grid-template-columns: 1fr; gap: 8px; }

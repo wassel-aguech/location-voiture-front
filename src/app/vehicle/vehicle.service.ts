@@ -5,6 +5,8 @@ import { API_URL } from '../core/api.config';
 import {
   Vehicle,
   VehicleAvailability,
+  VehicleBlock,
+  VehicleBlockRequest,
   VehicleFilters,
   VehicleRequest,
   VehicleStatus
@@ -46,6 +48,18 @@ export class VehicleService {
     return this.http.get<VehicleAvailability>(`${this.apiUrl}/${id}/availability`, {
       params: { from, to }
     });
+  }
+
+  blocks(vehicleId: number): Observable<VehicleBlock[]> {
+    return this.http.get<VehicleBlock[]>(`${this.apiUrl}/${vehicleId}/blocks`);
+  }
+
+  createBlock(vehicleId: number, request: VehicleBlockRequest): Observable<VehicleBlock> {
+    return this.http.post<VehicleBlock>(`${this.apiUrl}/${vehicleId}/blocks`, request);
+  }
+
+  deleteBlock(vehicleId: number, blockId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${vehicleId}/blocks/${blockId}`);
   }
 
   mine(): Observable<Vehicle[]> {
