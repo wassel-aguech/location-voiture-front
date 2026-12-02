@@ -60,6 +60,8 @@ Les dates choisies dans la recherche, sur la fiche d'une agence ou sur la fiche 
 
 Sur la fiche d'un véhicule, le visiteur peut choisir ses dates et vérifier la disponibilité sans repasser par la recherche. Le contrôle s'appuie sur les réservations existantes. Si le véhicule est déjà pris, un lien propose les véhicules libres dans la même ville sur la même période. Les dates vérifiées sont ajoutées à l'URL et reprises par le bouton de réservation.
 
+Un calendrier de disponibilité complète ce contrôle. Il s'ouvre depuis le panneau de réservation, affiche les jours déjà réservés et permet de sélectionner une date de départ puis une date de retour. La sélection lance automatiquement la vérification et affiche le nombre de jours et le prix estimé. Le calendrier couvre les douze prochains mois, charge un mois à la fois et conserve les mois déjà consultés en mémoire. Seules les périodes occupées sont exposées, jamais les informations des clients. Le jour de retour reste libre, car une réservation se termine le matin du dernier jour.
+
 L'annuaire des agences peut être trié par nom, meilleure note, prix minimum de la flotte ou taille de flotte. Le tri est conservé dans le paramètre `sort` de l'URL. Pour la note, les agences sans avis apparaissent en dernier.
 
 ## Organisation
