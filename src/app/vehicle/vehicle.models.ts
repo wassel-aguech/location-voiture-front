@@ -54,6 +54,16 @@ export interface VehicleFilters {
   endDate?: string;
 }
 
+export interface BusyRange {
+  startDate: string;
+  endDate: string;
+}
+
+export interface VehicleAvailability {
+  vehicleId: number;
+  busyRanges: BusyRange[];
+}
+
 export const CATEGORY_LABELS: Record<VehicleCategory, string> = {
   CITADINE: 'Citadine',
   BERLINE: 'Berline',

@@ -80,6 +80,58 @@
                 {{ availabilityStatus === 'checking' ? 'Vérification…' : 'Vérifier' }}
               </button>
             </div>
+
+            <div class="calendar-toggle-row">
+              <button
+                class="calendar-toggle"
+                type="button"
+                [attr.aria-expanded]="calendarOpen"
+                (click)="toggleCalendar()">
+                {{ calendarOpen ? 'Masquer le calendrier' : 'Choisir sur le calendrier' }}
+                <span aria-hidden="true">{{ calendarOpen ? '−' : '+' }}</span>
+              </button>
+              <span class="calendar-legend" *ngIf="calendarOpen">
+                <span><i class="legend-free"></i> Libre</span>
+                <span><i class="legend-busy"></i> Réservé</span>
+                <span><i class="legend-selected"></i> Sélection</span>
+              </span>
+            </div>
+
+            <div class="calendar" *ngIf="calendarOpen">
+              <div class="calendar-head">
+                <button type="button" (click)="previousMonth()" [disabled]="!canGoPrevious" aria-label="Mois précédent">←</button>
+                <strong>{{ calendarTitle }}</strong>
+                <button type="button" (click)="nextMonth()" [disabled]="!canGoNext" aria-label="Mois suivant">→</button>
+              </div>
+              <div class="calendar-weekdays">
+                <span *ngFor="let label of weekdays">{{ label }}</span>
+              </div>
+              <div class="calendar-grid">
+                <button
+                  *ngFor="let day of calendarDays"
+                  type="button"
+                  class="calendar-day"
+                  [class.calendar-day--empty]="!day.date"
+                  [class.calendar-day--past]="day.isPast"
+                  [class.calendar-day--busy]="day.isBusy"
+                  [class.calendar-day--in-range]="day.isInRange"
+                  [class.calendar-day--start]="day.isStart"
+                  [class.calendar-day--end]="day.isEnd"
+                  [class.calendar-day--today]="day.isToday"
+                  [disabled]="!day.date || day.isPast || day.isBusy"
+                  [attr.aria-label]="day.date ? day.date + (day.isBusy ? ' indisponible' : '') : null"
+                  [attr.aria-hidden]="!day.date ? 'true' : null"
+                  (click)="selectCalendarDay(day)">
+                  {{ day.day || '' }}
+                </button>
+              </div>
+              <p class="calendar-feedback" *ngIf="calendarLoading">Chargement du calendrier…</p>
+              <p class="calendar-feedback calendar-feedback--error" *ngIf="calendarError">
+                {{ calendarError }}
+                <button type="button" (click)="retryCalendar()">Réessayer</button>
+              </p>
+              <p class="calendar-hint" *ngIf="!calendarLoading && !calendarError">{{ calendarHint }}</p>
+            </div>
             <p
               class="availability-feedback"
               [class.availability-feedback--ok]="availabilityStatus === 'available'"
@@ -88,6 +140,10 @@
               *ngIf="availabilityStatus === 'available' || availabilityStatus === 'unavailable' || availabilityStatus === 'error'">
               <span aria-hidden="true">{{ availabilityStatus === 'available' ? '✓' : (availabilityStatus === 'unavailable' ? '✕' : '!') }}</span>
               <span>{{ availabilityMessage }}</span>
+            </p>
+            <p class="booking-estimate" *ngIf="hasDateRange && availabilityStatus !== 'unavailable'">
+              {{ rentalDays }} jour{{ rentalDays > 1 ? 's' : '' }} × {{ vehicle.dailyPrice | number:'1.0-0' }} DT =
+              <strong>{{ estimatedTotal | number:'1.0-0' }} DT</strong>
             </p>
           </div>
 

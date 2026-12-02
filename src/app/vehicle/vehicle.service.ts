@@ -2,7 +2,13 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_URL } from '../core/api.config';
-import { Vehicle, VehicleFilters, VehicleRequest, VehicleStatus } from './vehicle.models';
+import {
+  Vehicle,
+  VehicleAvailability,
+  VehicleFilters,
+  VehicleRequest,
+  VehicleStatus
+} from './vehicle.models';
 
 @Injectable({ providedIn: 'root' })
 export class VehicleService {
@@ -34,6 +40,12 @@ export class VehicleService {
 
   get(id: number): Observable<Vehicle> {
     return this.http.get<Vehicle>(`${this.apiUrl}/${id}`);
+  }
+
+  availability(id: number, from: string, to: string): Observable<VehicleAvailability> {
+    return this.http.get<VehicleAvailability>(`${this.apiUrl}/${id}/availability`, {
+      params: { from, to }
+    });
   }
 
   mine(): Observable<Vehicle[]> {
