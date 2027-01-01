@@ -56,9 +56,9 @@
         </div>
 
         <div class="client-note" *ngIf="auth.currentUser() as user">
-          <span>Réservation au nom de</span>
+          <span>Compte titulaire de la réservation</span>
           <strong>{{ user.fullName }}</strong>
-          <small>{{ user.email }}</small>
+          <small>{{ user.email }} · Le conducteur peut être une autre personne.</small>
         </div>
 
         <div class="role-note" *ngIf="!isClient">
@@ -66,11 +66,25 @@
           <p>Seuls les comptes client peuvent envoyer une demande de réservation.</p>
         </div>
 
-        <form *ngIf="isClient" (ngSubmit)="submitReservation()" #reservationForm="ngForm">
+        <form *ngIf="isClient" (ngSubmit)="submitReservation()" novalidate>
           <div class="date-grid">
             <label><span>Départ</span><input type="date" name="startDate" [min]="minDate" [(ngModel)]="startDate" required /></label>
             <label><span>Retour</span><input type="date" name="endDate" [min]="startDate || minDate" [(ngModel)]="endDate" required /></label>
           </div>
+
+          <div class="driver-section-heading">
+            <h3>Informations du conducteur</h3>
+            <p>Indiquez les coordonnées de la personne qui conduira le véhicule.</p>
+          </div>
+          <div class="driver-grid">
+            <label class="input-field"><span>Prénom</span><input type="text" name="firstName" [(ngModel)]="firstName" placeholder="Ex. Sami" minlength="2" maxlength="60" autocomplete="given-name" required /></label>
+            <label class="input-field"><span>Nom</span><input type="text" name="lastName" [(ngModel)]="lastName" placeholder="Ex. Ben Ali" minlength="2" maxlength="60" autocomplete="family-name" required /></label>
+            <label class="input-field"><span>Âge</span><input type="number" name="age" [(ngModel)]="age" min="18" max="100" placeholder="18 ans minimum" required /></label>
+            <label class="input-field"><span>Numéro de CIN</span><input type="text" name="cin" [(ngModel)]="cin" placeholder="8 chiffres" inputmode="numeric" pattern="[0-9]{8}" minlength="8" maxlength="8" autocomplete="off" required /><small class="field-hint">La CIN tunisienne contient 8 chiffres.</small></label>
+            <label class="input-field"><span>Téléphone</span><input type="tel" name="phone" [(ngModel)]="phone" placeholder="Ex. +216 22 123 456" minlength="6" maxlength="30" autocomplete="tel" required /></label>
+            <label class="input-field"><span>Email du conducteur</span><input type="email" name="driverEmail" [(ngModel)]="driverEmail" placeholder="conducteur@exemple.tn" maxlength="160" autocomplete="email" required /></label>
+          </div>
+          <p class="driver-privacy">Ces informations seront communiquées à l’agence pour préparer le contrat de location. La CIN doit contenir 8 chiffres.</p>
           <label class="input-field"><span>Lieu de prise en charge</span><input type="text" name="pickupCity" [(ngModel)]="pickupCity" placeholder="Ex. Tunis" /></label>
           <label class="input-field"><span>Remarques (facultatif)</span><textarea name="notes" rows="3" [(ngModel)]="notes" placeholder="Heure d'arrivée, siège bébé, demandes particulières…"></textarea></label>
 
@@ -80,8 +94,8 @@
             <div class="total"><span>Total estimé</span><strong>{{ totalPrice | number:'1.0-0' }} DT</strong></div>
           </div>
 
-          <p class="feedback feedback--error" *ngIf="errorMessage">{{ errorMessage }}</p>
-          <button class="button" type="submit" [disabled]="!canSubmit">{{ submitting ? 'Envoi en cours…' : 'Envoyer ma demande' }} <span>↗</span></button>
+          <p class="feedback feedback--error" *ngIf="errorMessage" role="alert" aria-live="assertive">{{ errorMessage }}</p>
+          <button class="button" type="submit" [disabled]="submitting">{{ submitting ? 'Envoi en cours…' : 'Envoyer ma demande' }} <span>↗</span></button>
           <p class="secure-note">⌁ Aucun débit avant confirmation par l'agence</p>
         </form>
       </ng-container>
@@ -94,6 +108,10 @@
           <div class="confirmation-reference"><span>Référence</span><strong>{{ reservation.reference }}</strong></div>
           <div class="confirmation-lines">
             <div><span>Véhicule</span><strong>{{ reservation.vehicleLabel }}</strong></div>
+            <div><span>Conducteur</span><strong>{{ reservation.clientName }}</strong></div>
+            <div><span>Âge</span><strong>{{ reservation.clientAge ? reservation.clientAge + ' ans' : '—' }}</strong></div>
+            <div><span>CIN</span><strong>{{ reservation.clientCin }}</strong></div>
+            <div><span>Téléphone</span><strong>{{ reservation.clientPhone }}</strong></div>
             <div><span>Période</span><strong>{{ reservation.startDate }} → {{ reservation.endDate }}</strong></div>
             <div><span>Total</span><strong>{{ reservation.totalPrice | number:'1.0-0' }} DT</strong></div>
           </div>

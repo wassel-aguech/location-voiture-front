@@ -42,9 +42,9 @@
   <main id="top">
     <section class="hero container">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-line"></span> Votre route commence ici</p>
-        <h1>La liberté de partir, <em>sans détour.</em></h1>
-        <p class="hero-text">Louez une voiture qui vous ressemble auprès d'agences de confiance. Simplement, rapidement, partout en Tunisie.</p>
+        <p class="eyebrow"><span class="eyebrow-line"></span> Location de voiture en Tunisie</p>
+        <h1>Comparez les offres.<br /><em>Choisissez votre route.</em></h1>
+        <p class="hero-text">Trouvez la voiture idéale auprès des agences tunisiennes. Des prix clairs, des dates flexibles, et la route qui vous attend.</p>
         <div class="hero-actions">
           <a class="button button--accent" routerLink="/recherche">Trouver ma voiture <span class="button-arrow">↗</span></a>
           <a class="play-link" href="#etapes"><span class="play-icon">▶</span><span>Découvrir Driveo</span></a>
@@ -70,7 +70,11 @@
 
     <section class="search-section" id="recherche">
       <div class="search-card container">
-        <div class="search-heading"><span class="search-pin">⌖</span><div><p class="search-label">Commencez votre aventure</p><h2>Où souhaitez-vous aller ?</h2></div></div>
+        <div class="search-mode-tabs" aria-label="Type de recherche">
+          <span class="search-mode search-mode--active"><span>▣</span> Location de voiture</span>
+          <a class="search-mode" routerLink="/agences"><span>⌂</span> Agences partenaires</a>
+        </div>
+        <div class="search-heading"><div><p class="search-label">Votre prochain départ</p><h2>Où récupérez-vous la voiture ?</h2></div></div>
         <form class="search-form" (submit)="$event.preventDefault(); submitSearch()">
           <label class="field"><span>Lieu de prise en charge</span><select name="location" [(ngModel)]="searchCity"><option>Tunis</option><option>Sousse</option><option>Djerba</option></select></label>
           <label class="field"><span>Date de départ</span><input type="date" name="startDate" [(ngModel)]="searchStartDate" [min]="minDate" /></label>
@@ -78,6 +82,19 @@
           <button class="button button--accent search-button" type="submit">Rechercher <span>⌕</span></button>
         </form>
         <p class="search-feedback search-feedback--error" *ngIf="searchError">{{ searchError }}</p>
+      </div>
+    </section>
+
+    <section class="destination-section container">
+      <div class="section-header">
+        <div><p class="eyebrow"><span class="eyebrow-line"></span> Nos idées de départ</p><h2>La Tunisie vous <em>appelle.</em></h2></div>
+        <a class="underlined-link" routerLink="/recherche">Explorer toutes les villes <span>↗</span></a>
+      </div>
+      <div class="destination-grid">
+        <a class="destination-card destination-card--tunis" routerLink="/recherche" [queryParams]="{ city: 'Tunis' }"><span class="destination-photo"></span><span class="destination-overlay"></span><span class="destination-copy"><strong>Tunis</strong><small>La capitale en mouvement</small></span><span class="destination-arrow">↗</span></a>
+        <a class="destination-card destination-card--djerba" routerLink="/recherche" [queryParams]="{ city: 'Djerba' }"><span class="destination-photo"></span><span class="destination-overlay"></span><span class="destination-copy"><strong>Djerba</strong><small>Cap sur l'île aux rêves</small></span><span class="destination-arrow">↗</span></a>
+        <a class="destination-card destination-card--sousse" routerLink="/recherche" [queryParams]="{ city: 'Sousse' }"><span class="destination-photo"></span><span class="destination-overlay"></span><span class="destination-copy"><strong>Sousse</strong><small>Entre médina et Méditerranée</small></span><span class="destination-arrow">↗</span></a>
+        <a class="destination-card destination-card--tozeur" routerLink="/recherche" [queryParams]="{ city: 'Tozeur' }"><span class="destination-photo"></span><span class="destination-overlay"></span><span class="destination-copy"><strong>Tozeur</strong><small>La route du désert</small></span><span class="destination-arrow">↗</span></a>
       </div>
     </section>
 
@@ -96,8 +113,8 @@
         <div class="section-header"><div><p class="eyebrow"><span class="eyebrow-line"></span> Une flotte pour chaque histoire</p><h2>Vos prochaines <em>escapades.</em></h2></div><a class="underlined-link" routerLink="/recherche">Voir toute la flotte <span>↗</span></a></div>
         <div class="vehicle-grid">
           <article class="vehicle-card" *ngFor="let vehicle of featuredVehicles">
-            <div class="vehicle-image"><img [src]="imageFor(vehicle)" [alt]="vehicle.brand + ' ' + vehicle.model" appImageFallback /><span class="vehicle-category">{{ categoryLabel(vehicle) }}</span></div>
-            <div class="vehicle-content"><div class="vehicle-title"><h3>{{ vehicle.brand }} {{ vehicle.model }}</h3><p><strong>{{ vehicle.dailyPrice }} DT</strong> / jour</p></div><div class="vehicle-specs"><span>♙ {{ vehicle.seats }} places</span><span>⇄ {{ transmissionLabel(vehicle) }}</span><span>◉ {{ fuelLabel(vehicle) }}</span></div><a class="vehicle-link" [routerLink]="['/vehicule', vehicle.id]">Réserver ce véhicule <span>↗</span></a></div>
+            <div class="vehicle-image"><img [src]="imageFor(vehicle)" [alt]="vehicle.brand + ' ' + vehicle.model" appImageFallback /><span class="vehicle-category">{{ categoryLabel(vehicle) }}</span><span class="vehicle-rented-badge" *ngIf="vehicle.status === 'RENTED'">Louée actuellement</span></div>
+            <div class="vehicle-content"><div class="vehicle-title"><h3>{{ vehicle.brand }} {{ vehicle.model }}</h3><p><strong>{{ vehicle.dailyPrice }} DT</strong> / jour</p></div><div class="vehicle-specs"><span>♙ {{ vehicle.seats }} places</span><span>⇄ {{ transmissionLabel(vehicle) }}</span><span>◉ {{ fuelLabel(vehicle) }}</span></div><a class="vehicle-link" [class.vehicle-link--rented]="vehicle.status === 'RENTED'" [routerLink]="['/vehicule', vehicle.id]">{{ vehicle.status === 'RENTED' ? 'Voir les disponibilités' : 'Réserver ce véhicule' }} <span>↗</span></a></div>
           </article>
         </div>
       </div>

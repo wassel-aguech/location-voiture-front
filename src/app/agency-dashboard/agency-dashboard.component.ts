@@ -1,7 +1,8 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, PLATFORM_ID } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { interval, Subscription } from 'rxjs';
 import { Agency, AgencyRequest } from '../agency/agency.models';
 import { AgencyService } from '../agency/agency.service';
 import { AuthService } from '../auth/auth.service';
@@ -34,7 +35,7 @@ type AgencyTab = 'vehicles' | 'reservations' | 'notifications';
   templateUrl: './agency-dashboard.component.html',
   styleUrl: './agency-dashboard.component.css'
 })
-export class AgencyDashboardComponent implements OnInit {
+export class AgencyDashboardComponent implements OnInit, OnDestroy {
   readonly auth: AuthService;
   readonly categories = Object.keys(CATEGORY_LABELS) as VehicleCategory[];
   readonly transmissions = Object.keys(TRANSMISSION_LABELS) as Array<keyof typeof TRANSMISSION_LABELS>;
@@ -62,6 +63,10 @@ export class AgencyDashboardComponent implements OnInit {
   reservationsLoading = false;
   reservationError = '';
   updatingReservationId: number | null = null;
+  cancellationReservation: Reservation | null = null;
+  cancellationReason = '';
+  cancellationError = '';
+  savingCancellation = false;
 
   blocksVehicleId: number | null = null;
   blocks: VehicleBlock[] = [];
@@ -74,8 +79,12 @@ export class AgencyDashboardComponent implements OnInit {
   notifications: AppNotification[] = [];
   notificationsLoading = false;
   notificationError = '';
+  private pendingMaintenanceVehicleId: number | null = null;
+  private countdownTimer?: Subscription;
+  currentTime = Date.now();
 
   constructor(
+    private readonly route: ActivatedRoute,
     private readonly agencyService: AgencyService,
     private readonly vehicleService: VehicleService,
     private readonly reservationService: ReservationService,
@@ -85,12 +94,22 @@ export class AgencyDashboardComponent implements OnInit {
     @Inject(PLATFORM_ID) private readonly platformId: object
   ) {
     this.auth = auth;
+    this.route.queryParamMap.subscribe(params => {
+      const vehicleId = Number(params.get('maintenanceVehicle'));
+      this.pendingMaintenanceVehicleId = Number.isInteger(vehicleId) && vehicleId > 0 ? vehicleId : null;
+      this.openLinkedMaintenanceVehicle();
+    });
   }
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platformId)) {
+      this.countdownTimer = interval(60_000).subscribe(() => this.currentTime = Date.now());
       this.loadAgency();
     }
+  }
+
+  ngOnDestroy(): void {
+    this.countdownTimer?.unsubscribe();
   }
 
   get unreadNotifications(): number {
@@ -99,6 +118,28 @@ export class AgencyDashboardComponent implements OnInit {
 
   get pendingReservations(): number {
     return this.reservations.filter(reservation => reservation.status === 'PENDING').length;
+  }
+
+  rentalCountdown(reservation: Reservation): string {
+    const pickupAt = new Date(`${reservation.startDate}T00:00:00`).getTime();
+    if (Number.isFinite(pickupAt) && this.currentTime < pickupAt) {
+      return `Débute le ${this.formatDate(reservation.startDate)}`;
+    }
+
+    const returnAt = new Date(`${reservation.endDate}T23:59:59`).getTime();
+    if (!Number.isFinite(returnAt)) {
+      return 'Date de retour à vérifier';
+    }
+
+    const remaining = returnAt - this.currentTime;
+    if (remaining <= 0) {
+      const overdueDays = Math.max(1, Math.ceil(Math.abs(remaining) / 86_400_000));
+      return `Retour en retard de ${overdueDays} j`;
+    }
+
+    const days = Math.floor(remaining / 86_400_000);
+    const hours = Math.floor((remaining % 86_400_000) / 3_600_000);
+    return `Il reste ${days} j ${hours} h`;
   }
 
   get agencyStatusLabel(): string {
@@ -140,6 +181,7 @@ export class AgencyDashboardComponent implements OnInit {
       next: vehicles => {
         this.vehicles = vehicles;
         this.vehiclesLoading = false;
+        this.openLinkedMaintenanceVehicle();
       },
       error: error => {
         this.vehiclesLoading = false;
@@ -249,7 +291,11 @@ export class AgencyDashboardComponent implements OnInit {
       city: vehicle.city,
       description: vehicle.description ?? '',
       imageUrl: vehicle.imageUrl ?? '',
-      status: vehicle.status
+      status: vehicle.status,
+      nextOilChangeDate: vehicle.nextOilChangeDate ?? '',
+      nextRevisionDate: vehicle.nextRevisionDate ?? '',
+      insuranceExpiryDate: vehicle.insuranceExpiryDate ?? '',
+      technicalInspectionDate: vehicle.technicalInspectionDate ?? ''
     };
     this.showVehicleForm = true;
     this.activeTab = 'vehicles';
@@ -273,7 +319,11 @@ export class AgencyDashboardComponent implements OnInit {
       productionYear: Number(this.vehicleForm.productionYear),
       seats: Number(this.vehicleForm.seats),
       doors: Number(this.vehicleForm.doors),
-      dailyPrice: Number(this.vehicleForm.dailyPrice)
+      dailyPrice: Number(this.vehicleForm.dailyPrice),
+      nextOilChangeDate: this.vehicleForm.nextOilChangeDate || null,
+      nextRevisionDate: this.vehicleForm.nextRevisionDate || null,
+      insuranceExpiryDate: this.vehicleForm.insuranceExpiryDate || null,
+      technicalInspectionDate: this.vehicleForm.technicalInspectionDate || null
     };
 
     const action = this.editingVehicleId
@@ -428,6 +478,50 @@ export class AgencyDashboardComponent implements OnInit {
     });
   }
 
+  openCancellationModal(reservation: Reservation): void {
+    if (reservation.status !== 'PENDING' && reservation.status !== 'CONFIRMED') {
+      return;
+    }
+    this.cancellationReservation = reservation;
+    this.cancellationReason = '';
+    this.cancellationError = '';
+  }
+
+  closeCancellationModal(): void {
+    if (this.savingCancellation) {
+      return;
+    }
+    this.cancellationReservation = null;
+    this.cancellationReason = '';
+    this.cancellationError = '';
+  }
+
+  confirmAgencyCancellation(): void {
+    const reservation = this.cancellationReservation;
+    const reason = this.cancellationReason.trim();
+    if (!reservation || this.savingCancellation) {
+      return;
+    }
+    if (reason.length < 5) {
+      this.cancellationError = 'Expliquez le motif en au moins 5 caractères.';
+      return;
+    }
+
+    this.savingCancellation = true;
+    this.cancellationError = '';
+    this.reservationService.cancelByAgency(reservation.id, reason).subscribe({
+      next: updated => {
+        this.reservations = this.reservations.map(item => item.id === updated.id ? updated : item);
+        this.savingCancellation = false;
+        this.closeCancellationModal();
+      },
+      error: error => {
+        this.savingCancellation = false;
+        this.cancellationError = readErrorMessage(error, 'Impossible d’annuler cette réservation.');
+      }
+    });
+  }
+
   updateReservationStatus(reservation: Reservation, status: ReservationStatus): void {
     if (this.updatingReservationId !== null) {
       return;
@@ -500,6 +594,55 @@ export class AgencyDashboardComponent implements OnInit {
     return vehicle.imageUrl || DEFAULT_VEHICLE_IMAGE;
   }
 
+  maintenanceState(dueDate: string | null): string {
+    if (!dueDate) {
+      return 'Non planifiée';
+    }
+    const due = new Date(`${dueDate}T00:00:00`);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const daysRemaining = Math.ceil((due.getTime() - today.getTime()) / 86_400_000);
+    if (daysRemaining < 0) {
+      return `En retard de ${Math.abs(daysRemaining)} j`;
+    }
+    if (daysRemaining === 0) {
+      return 'À faire aujourd’hui';
+    }
+    if (daysRemaining <= 10) {
+      return `Dans ${daysRemaining} j`;
+    }
+    return 'Planifiée';
+  }
+
+  maintenanceStateClass(dueDate: string | null): string {
+    if (!dueDate) {
+      return 'maintenance-state maintenance-state--empty';
+    }
+    const due = new Date(`${dueDate}T00:00:00`);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const daysRemaining = Math.ceil((due.getTime() - today.getTime()) / 86_400_000);
+    if (daysRemaining <= 0) {
+      return 'maintenance-state maintenance-state--urgent';
+    }
+    if (daysRemaining <= 10) {
+      return 'maintenance-state maintenance-state--soon';
+    }
+    return 'maintenance-state maintenance-state--planned';
+  }
+
+  notificationCategory(type: AppNotification['type']): 'maintenance' | 'reservation' | 'system' {
+    if (type === 'MAINTENANCE_REMINDER') {
+      return 'maintenance';
+    }
+    return type.startsWith('RESERVATION_') ? 'reservation' : 'system';
+  }
+
+  notificationCategoryLabel(type: AppNotification['type']): string {
+    const category = this.notificationCategory(type);
+    return category === 'maintenance' ? 'Maintenance' : category === 'reservation' ? 'Location' : 'Information';
+  }
+
   formatDate(value: string): string {
     const date = new Date(`${value}T00:00:00`);
     if (Number.isNaN(date.getTime())) {
@@ -550,6 +693,18 @@ export class AgencyDashboardComponent implements OnInit {
     };
   }
 
+  private openLinkedMaintenanceVehicle(): void {
+    if (this.pendingMaintenanceVehicleId === null || this.vehicles.length === 0) {
+      return;
+    }
+    const vehicle = this.vehicles.find(item => item.id === this.pendingMaintenanceVehicleId);
+    if (!vehicle) {
+      return;
+    }
+    this.startEditVehicle(vehicle);
+    this.pendingMaintenanceVehicleId = null;
+  }
+
   private emptyVehicleForm(): VehicleRequest {
     return {
       brand: '',
@@ -564,7 +719,11 @@ export class AgencyDashboardComponent implements OnInit {
       city: '',
       description: '',
       imageUrl: '',
-      status: 'AVAILABLE'
+      status: 'AVAILABLE',
+      nextOilChangeDate: '',
+      nextRevisionDate: '',
+      insuranceExpiryDate: '',
+      technicalInspectionDate: ''
     };
   }
 

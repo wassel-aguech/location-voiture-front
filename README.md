@@ -5,7 +5,7 @@ Application Angular 17 avec rendu serveur pour la plateforme de location de voit
 ## Prérequis
 
 - Node.js 20 ou plus
-- Le backend Driveo démarré sur `http://localhost:8080` (voir `../locationVoiture back/README.md`)
+- Le backend Driveo démarré sur `http://localhost:8090` (voir `../locationVoiture back/README.md`)
 
 ## Démarrage
 
@@ -29,7 +29,7 @@ Les artefacts sont générés dans `dist/location-voiture`.
 L'URL de l'API est centralisée dans `src/app/core/api.config.ts` :
 
 ```ts
-export const API_URL = 'http://localhost:8080/api';
+export const API_URL = 'http://localhost:8090/api';
 ```
 
 Toutes les requêtes passent par la gateway. Le jeton JWT est ajouté automatiquement par `src/app/auth/auth.interceptor.ts`.
@@ -44,10 +44,10 @@ Toutes les requêtes passent par la gateway. Le jeton JWT est ajouté automatiqu
 | `/agences` | public | Annuaire des agences, notes, flotte et tri par note, prix ou taille de flotte |
 | `/agences/:id` | public | Fiche agence, flotte avec vérification des disponibilités et avis clients |
 | `/connexion`, `/inscription` | public | Authentification |
-| `/reservation` | authentifié | Tunnel de réservation, dates conservées depuis la recherche ou la fiche véhicule |
-| `/client` | client | Espace client |
-| `/agence` | agence | Espace agence: flotte, indisponibilités planifiées, réservations et notifications |
-| `/admin` | admin | Espace administrateur |
+| `/reservation` | authentifié | Tunnel de réservation avec informations du conducteur, dates conservées depuis la recherche ou la fiche véhicule |
+| `/client` | client | Espace client: réservations, favoris, notifications |
+| `/agence` | agence | Espace agence: flotte, indisponibilités planifiées, réservations, notifications et maintenance |
+| `/admin` | admin | Espace administrateur: comptes, agences, réservations en lecture seule, maintenance et avis |
 | `/profil` | authentifié | Profil et mot de passe |
 
 La recherche de l'accueil transmet `city`, `startDate` et `endDate` à `/recherche`, qui préremplit ses filtres et synchronise ces paramètres dans l'URL.
@@ -63,6 +63,12 @@ Sur la fiche d'un véhicule, le visiteur peut choisir ses dates et vérifier la 
 Un calendrier de disponibilité complète ce contrôle. Il s'ouvre depuis le panneau de réservation, affiche les jours déjà réservés et permet de sélectionner une date de départ puis une date de retour. La sélection lance automatiquement la vérification et affiche le nombre de jours et le prix estimé. Le calendrier couvre les douze prochains mois, charge un mois à la fois et conserve les mois déjà consultés en mémoire. Seules les périodes occupées sont exposées, jamais les informations des clients. Le jour de retour reste libre, car une réservation se termine le matin du dernier jour.
 
 Depuis son espace, une agence peut planifier des indisponibilités pour un véhicule, par exemple pour une révision ou une réparation. La période bloquée est retirée de la recherche et apparaît comme réservée sur le calendrier public, sans révéler le motif. Les chevauchements entre indisponibilités sont refusés.
+
+Le tunnel de réservation demande le prénom, le nom, l'âge, la CIN, le téléphone et l'email du conducteur. Le prénom, le nom, le téléphone et l'email sont préremplis depuis le profil du client, qui reste libre de les modifier. La demande apparaît ensuite dans l'espace de l'agence et dans la vue administrateur avec l'âge et le téléphone du conducteur.
+
+L'agence traite les demandes depuis son espace: confirmer ou refuser une demande en attente, démarrer une location confirmée, la terminer ou l'annuler avec un motif obligatoire. Le motif d'annulation est communiqué au client et reste visible dans les espaces client, agence et administrateur. L'administrateur consulte toutes les réservations et leurs statuts en lecture seule.
+
+Une agence renseigne les prochaines échéances de maintenance de chaque véhicule (vidange, révision, assurance, contrôle technique). Des rappels sont envoyés dans ses notifications 10 jours avant l'échéance, le jour prévu et en cas de retard.
 
 L'annuaire des agences peut être trié par nom, meilleure note, prix minimum de la flotte ou taille de flotte. Le tri est conservé dans le paramètre `sort` de l'URL. Pour la note, les agences sans avis apparaissent en dernier.
 

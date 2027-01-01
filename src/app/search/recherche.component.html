@@ -2,7 +2,7 @@
   <section class="search-hero">
     <div class="container">
       <div class="search-topbar">
-        <a routerLink="/" class="back-link">← Retour à l'accueil</a>
+        <a routerLink="/" class="back-link">← Accueil Driveo</a>
         <div class="topbar-links" *ngIf="auth.isAuthenticated(); else guestLinks">
           <a routerLink="/agences">Agences</a>
           <span class="topbar-separator">·</span>
@@ -14,129 +14,105 @@
         </div>
         <ng-template #guestLinks>
           <div class="topbar-links">
-            <a routerLink="/agences">Agences</a>
-            <span class="topbar-separator">·</span>
+            <a routerLink="/agences">Agences partenaires</a>
             <a routerLink="/connexion">Se connecter</a>
           </div>
         </ng-template>
       </div>
-      <p class="eyebrow"><span></span> Trouvez votre prochaine voiture</p>
-      <h1>Une voiture pour<br /><em>chaque itinéraire.</em></h1>
-      <p class="intro">Explorez notre sélection de véhicules disponibles et réservez votre prochaine escapade en quelques clics.</p>
+      <div class="search-hero-copy">
+        <div>
+          <p class="eyebrow"><span></span> Des voitures partout en Tunisie</p>
+          <h1>Trouvez la voiture<br />faite pour votre trajet.</h1>
+        </div>
+        <p class="intro">Comparez les véhicules et les agences, puis choisissez les dates qui vous conviennent. Votre prochaine route commence ici.</p>
+      </div>
     </div>
   </section>
 
   <section class="results-section container">
-    <div class="filter-bar">
-      <div class="filter-summary">
-        <strong>{{ vehicles.length }} véhicule{{ vehicles.length > 1 ? 's' : '' }}</strong>
-        <span *ngIf="hasDateRange">libre{{ vehicles.length > 1 ? 's' : '' }} du {{ startDate | date:'dd/MM/yyyy' }} au {{ endDate | date:'dd/MM/yyyy' }}</span>
-        <span *ngIf="!hasDateRange">disponible{{ vehicles.length > 1 ? 's' : '' }} pour votre recherche</span>
-      </div>
-      <div class="category-filters" aria-label="Filtrer par catégorie">
-        <button
-          *ngFor="let category of categories"
-          type="button"
-          [class.active]="selectedCategory === category.value"
-          (click)="selectCategory(category.value)">
-          {{ category.label }}
-        </button>
-      </div>
-      <div class="filter-extras">
-        <label class="compact-field">
-          <span>Départ</span>
-          <input type="date" [(ngModel)]="startDate" [min]="minDate" />
-        </label>
-        <label class="compact-field">
-          <span>Retour</span>
-          <input type="date" [(ngModel)]="endDate" [min]="startDate || minDate" />
-        </label>
-        <label class="compact-field">
-          <span>Ville</span>
-          <input type="text" [(ngModel)]="city" placeholder="Tunis" (keyup.enter)="loadVehicles()" />
-        </label>
-        <label class="compact-field">
-          <span>Budget max / jour</span>
-          <input type="number" min="1" [(ngModel)]="maxPrice" placeholder="200" (keyup.enter)="loadVehicles()" />
-        </label>
-        <label class="compact-field">
-          <span>Boîte</span>
-          <select [(ngModel)]="selectedTransmission">
-            <option value="ALL">Toutes</option>
-            <option *ngFor="let transmission of transmissions" [value]="transmission">{{ transmissionName(transmission) }}</option>
-          </select>
-        </label>
-        <label class="compact-field">
-          <span>Carburant</span>
-          <select [(ngModel)]="selectedFuel">
-            <option value="ALL">Tous</option>
-            <option *ngFor="let fuel of fuels" [value]="fuel">{{ fuelName(fuel) }}</option>
-          </select>
-        </label>
-        <button class="filter-apply" type="button" (click)="loadVehicles()">Filtrer</button>
-        <button class="filter-reset" type="button" (click)="resetFilters()">Réinitialiser</button>
-      </div>
-    </div>
-
-    <div class="results-toolbar" *ngIf="!loading && !errorMessage && vehicles.length > 0">
-      <p class="sort-hint">{{ sortHint }}</p>
-      <label class="sort-field">
-        <span>Trier par</span>
-        <select [ngModel]="sortBy" (ngModelChange)="changeSort($event)" aria-label="Trier les résultats">
-          <option *ngFor="let option of sortOptions" [value]="option.value">{{ option.label }}</option>
-        </select>
-      </label>
-    </div>
-
-    <p class="feedback feedback--error" *ngIf="errorMessage">{{ errorMessage }}</p>
-    <p class="feedback feedback--loading" *ngIf="loading">Chargement des véhicules…</p>
-
-    <div class="empty-state" *ngIf="!loading && !errorMessage && vehicles.length === 0">
-      <span aria-hidden="true">⌕</span>
-      <h2>Aucun véhicule ne correspond à votre recherche.</h2>
-      <p>Essayez une autre ville, une autre catégorie ou un budget plus élevé.</p>
-      <button class="button button--dark" type="button" (click)="resetFilters()">Voir tous les véhicules</button>
-    </div>
-
-    <div class="vehicle-grid" *ngIf="!loading && vehicles.length > 0">
-      <article class="vehicle-card" *ngFor="let vehicle of sortedVehicles">
-        <div class="vehicle-image">
-          <img [src]="imageFor(vehicle)" [alt]="vehicle.label" appImageFallback />
-          <span class="vehicle-category">{{ categoryLabel(vehicle) }}</span>
-          <button
-            class="favorite"
-            type="button"
-            [class.favorite--active]="isFavorite(vehicle)"
-            [attr.aria-label]="isFavorite(vehicle) ? 'Retirer des favoris' : 'Ajouter aux favoris'"
-            (click)="toggleFavorite(vehicle)">
-            {{ isFavorite(vehicle) ? '♥' : '♡' }}
-          </button>
+    <div class="search-results-layout">
+      <aside class="filter-panel" aria-label="Filtres de recherche">
+        <div class="filter-panel-heading">
+          <div><p class="filter-kicker">Votre recherche</p><h2>Affiner les résultats</h2></div>
+          <button class="filter-reset" type="button" (click)="resetFilters()">Effacer</button>
         </div>
-        <div class="vehicle-body">
-          <div class="vehicle-heading">
-            <div>
-              <h2><a [routerLink]="['/vehicule', vehicle.id]" [queryParams]="dateParams()">{{ vehicle.label }}</a></h2>
-              <p class="location">⌖ {{ vehicle.city }} · <a [routerLink]="['/agences', vehicle.agencyId]" [queryParams]="dateParams()" class="agency-inline">{{ vehicle.agencyName }}</a></p>
-              <span class="rating" *ngIf="ratingFor(vehicle) as rating">
-                ★ {{ rating.averageRating | number:'1.1-1' }} <small>({{ rating.reviewCount }} avis)</small>
-              </span>
-            </div>
-            <span class="year">{{ vehicle.productionYear }}</span>
-          </div>
-          <div class="specs">
-            <span>♙ {{ vehicle.seats }} places</span>
-            <span>⇄ {{ transmissionLabel(vehicle) }}</span>
-            <span>◉ {{ fuelLabel(vehicle) }}</span>
-          </div>
-          <div class="vehicle-footer">
-            <p><strong>{{ vehicle.dailyPrice | number:'1.0-0' }} DT</strong><small> / jour</small></p>
-            <div class="vehicle-actions">
-              <a [routerLink]="['/vehicule', vehicle.id]" [queryParams]="dateParams()" class="review-link-card">Avis</a>
-              <a routerLink="/reservation" [queryParams]="reservationParams(vehicle)" class="reserve-link">Réserver <span>↗</span></a>
-            </div>
+        <div class="filter-summary">
+          <strong>{{ vehicles.length }} véhicule{{ vehicles.length > 1 ? 's' : '' }}</strong>
+          <span *ngIf="hasDateRange">disponible{{ vehicles.length > 1 ? 's' : '' }} du {{ startDate | date:'dd/MM/yyyy' }} au {{ endDate | date:'dd/MM/yyyy' }}</span>
+          <span *ngIf="!hasDateRange">disponible{{ vehicles.length > 1 ? 's' : '' }} pour votre recherche</span>
+        </div>
+
+        <div class="filter-group">
+          <h3>Catégorie</h3>
+          <div class="category-filters" aria-label="Filtrer par catégorie">
+            <button *ngFor="let category of categories" type="button" [class.active]="selectedCategory === category.value" (click)="selectCategory(category.value)">{{ category.label }}</button>
           </div>
         </div>
-      </article>
+
+        <div class="filter-group">
+          <h3>Dates de location</h3>
+          <div class="filter-fields">
+            <label class="compact-field"><span>Départ</span><input type="date" [(ngModel)]="startDate" [min]="minDate" /></label>
+            <label class="compact-field"><span>Retour</span><input type="date" [(ngModel)]="endDate" [min]="startDate || minDate" /></label>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <h3>Lieu et budget</h3>
+          <label class="compact-field compact-field--full"><span>Ville de prise en charge</span><input type="text" [(ngModel)]="city" placeholder="Ex. Tunis, Sousse" (keyup.enter)="loadVehicles()" /></label>
+          <label class="compact-field compact-field--full"><span>Budget maximum par jour</span><div class="price-input"><input type="number" min="1" [(ngModel)]="maxPrice" placeholder="Tous les prix" (keyup.enter)="loadVehicles()" /><span>DT</span></div></label>
+        </div>
+
+        <div class="filter-group">
+          <h3>Préférences</h3>
+          <label class="compact-field compact-field--full"><span>Transmission</span><select [(ngModel)]="selectedTransmission"><option value="ALL">Toutes</option><option *ngFor="let transmission of transmissions" [value]="transmission">{{ transmissionName(transmission) }}</option></select></label>
+          <label class="compact-field compact-field--full"><span>Carburant</span><select [(ngModel)]="selectedFuel"><option value="ALL">Tous</option><option *ngFor="let fuel of fuels" [value]="fuel">{{ fuelName(fuel) }}</option></select></label>
+        </div>
+
+        <button class="filter-apply" type="button" (click)="loadVehicles()">Afficher les voitures <span>↗</span></button>
+      </aside>
+
+      <div class="results-main">
+        <div class="results-toolbar">
+          <div><p class="results-kicker">Sélection Driveo</p><h2>{{ vehicles.length }} option{{ vehicles.length > 1 ? 's' : '' }} pour vous</h2><p class="sort-hint">{{ sortHint }}</p></div>
+          <label class="sort-field"><span>Trier par</span><select [ngModel]="sortBy" (ngModelChange)="changeSort($event)" aria-label="Trier les résultats"><option *ngFor="let option of sortOptions" [value]="option.value">{{ option.label }}</option></select></label>
+        </div>
+
+        <p class="feedback feedback--error" *ngIf="errorMessage">{{ errorMessage }}</p>
+        <p class="feedback feedback--loading" *ngIf="loading">Recherche des voitures disponibles…</p>
+
+        <div class="empty-state" *ngIf="!loading && !errorMessage && vehicles.length === 0">
+          <span aria-hidden="true">⌕</span>
+          <h2>Aucun véhicule ne correspond à ces critères.</h2>
+          <p>Essayez une autre ville, une catégorie différente ou un budget plus élevé.</p>
+          <button class="button button--dark" type="button" (click)="resetFilters()">Afficher toutes les voitures</button>
+        </div>
+
+        <div class="vehicle-grid" *ngIf="!loading && vehicles.length > 0">
+          <article class="vehicle-card" *ngFor="let vehicle of sortedVehicles">
+            <div class="vehicle-image">
+              <img [src]="imageFor(vehicle)" [alt]="vehicle.label" appImageFallback />
+              <span class="vehicle-category">{{ categoryLabel(vehicle) }}</span>
+              <button class="favorite" type="button" [class.favorite--active]="isFavorite(vehicle)" [attr.aria-label]="isFavorite(vehicle) ? 'Retirer des favoris' : 'Ajouter aux favoris'" (click)="toggleFavorite(vehicle)">{{ isFavorite(vehicle) ? '♥' : '♡' }}</button>
+            </div>
+            <div class="vehicle-body">
+              <div class="vehicle-heading">
+                <div>
+                  <h3><a [routerLink]="['/vehicule', vehicle.id]" [queryParams]="dateParams()">{{ vehicle.label }}</a></h3>
+                  <p class="location">⌖ {{ vehicle.city }} <span>·</span> <a [routerLink]="['/agences', vehicle.agencyId]" [queryParams]="dateParams()" class="agency-inline">{{ vehicle.agencyName }}</a></p>
+                  <span class="rating" *ngIf="ratingFor(vehicle) as rating">★ {{ rating.averageRating | number:'1.1-1' }} <small>({{ rating.reviewCount }} avis)</small></span>
+                </div>
+                <span class="year">{{ vehicle.productionYear }}</span>
+              </div>
+              <div class="specs"><span>{{ vehicle.seats }} places</span><span>{{ transmissionLabel(vehicle) }}</span><span>{{ fuelLabel(vehicle) }}</span></div>
+              <div class="vehicle-footer">
+                <p><strong>{{ vehicle.dailyPrice | number:'1.0-0' }} DT</strong><small> / jour</small></p>
+                <div class="vehicle-actions"><a [routerLink]="['/vehicule', vehicle.id]" [queryParams]="dateParams()" class="review-link-card">Détails & avis</a><a routerLink="/reservation" [queryParams]="reservationParams(vehicle)" class="reserve-link">Réserver <span>↗</span></a></div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
     </div>
   </section>
 </main>

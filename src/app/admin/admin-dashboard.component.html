@@ -39,6 +39,9 @@
         <button type="button" [class.tab--active]="activeTab === 'reservations'" (click)="setTab('reservations')">
           Réservations <span>{{ reservations.length }}</span>
         </button>
+        <button type="button" [class.tab--active]="activeTab === 'maintenance'" (click)="setTab('maintenance')">
+          Maintenance <span>{{ maintenanceAlertCount }}</span>
+        </button>
         <button type="button" [class.tab--active]="activeTab === 'reviews'" (click)="setTab('reviews')">
           Avis <span>{{ totalReviews }}</span>
         </button>
@@ -175,7 +178,7 @@
           <div>
             <p class="eyebrow"><span></span> Activité</p>
             <h2>Réservations</h2>
-            <p>Suivez les demandes et ajustez leur statut si nécessaire.</p>
+            <p>Consultation en lecture seule. Les nouvelles demandes sont transmises automatiquement aux agences concernées.</p>
           </div>
           <label class="search-field">
             <span>Filtrer par statut</span>
@@ -197,7 +200,7 @@
                 <th>Période</th>
                 <th>Total</th>
                 <th>Statut</th>
-                <th></th>
+                <th>Motif d’annulation</th>
               </tr>
             </thead>
             <tbody>
@@ -205,7 +208,9 @@
                 <td><strong class="reference">{{ reservation.reference }}</strong></td>
                 <td>
                   <strong>{{ reservation.clientName }}</strong>
-                  <small class="cell-note">{{ reservation.clientEmail }}</small>
+                  <small class="cell-note">{{ reservation.driverEmail || reservation.clientEmail }}</small>
+                  <small class="cell-note">{{ reservation.clientAge ? reservation.clientAge + ' ans' : 'Âge non renseigné' }} · CIN {{ reservation.clientCin || '—' }}</small>
+                  <small class="cell-note">{{ reservation.clientPhone || 'Téléphone non renseigné' }}</small>
                 </td>
                 <td>{{ reservation.vehicleLabel }}</td>
                 <td>{{ reservation.agencyName }}</td>
@@ -219,27 +224,40 @@
                     {{ reservationStatusLabel(reservation.status) }}
                   </span>
                 </td>
-                <td class="actions-cell">
-                  <select
-                    [ngModel]="reservationDrafts[reservation.id]"
-                    (ngModelChange)="reservationDrafts[reservation.id] = $event"
-                    [disabled]="savingReservationId === reservation.id"
-                    [attr.aria-label]="'Statut de la réservation ' + reservation.reference">
-                    <option *ngFor="let status of reservationStatuses" [ngValue]="status">{{ reservationStatusLabel(status) }}</option>
-                  </select>
-                  <button
-                    type="button"
-                    class="apply-button"
-                    [disabled]="savingReservationId === reservation.id || reservationDrafts[reservation.id] === reservation.status"
-                    (click)="updateReservation(reservation)">
-                    {{ savingReservationId === reservation.id ? '…' : 'Appliquer' }}
-                  </button>
-                </td>
+                <td>{{ reservation.status === 'CANCELLED' ? (reservation.cancellationReason || 'Annulée par le client') : '—' }}</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p class="empty-inline" *ngIf="filteredReservations.length === 0">Aucune réservation ne correspond à ce filtre.</p>
+      </section>
+
+      <section *ngIf="activeTab === 'maintenance'">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow"><span></span> Parc automobile</p>
+            <h2>Suivi de maintenance</h2>
+            <p>Les échéances sont surveillées automatiquement. L’agence reçoit une alerte 10 jours avant, le jour prévu et en cas de retard.</p>
+          </div>
+          <span class="maintenance-counter">{{ maintenanceAlertCount }} échéance{{ maintenanceAlertCount > 1 ? 's' : '' }} à surveiller</span>
+        </div>
+
+        <div class="table-wrap" *ngIf="vehicles.length > 0">
+          <table class="maintenance-table">
+            <thead><tr><th>Véhicule</th><th>Agence</th><th>Vidange</th><th>Révision</th><th>Assurance</th><th>Contrôle technique</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let vehicle of vehicles">
+                <td><strong>{{ vehicle.brand }} {{ vehicle.model }}</strong><small class="cell-note">Véhicule #{{ vehicle.id }}</small></td>
+                <td>{{ vehicle.agencyName }}</td>
+                <td><span>{{ vehicle.nextOilChangeDate ? formatDate(vehicle.nextOilChangeDate) : '—' }}</span><small [class]="maintenanceStatusClass(vehicle.nextOilChangeDate)">{{ maintenanceStatus(vehicle.nextOilChangeDate) }}</small></td>
+                <td><span>{{ vehicle.nextRevisionDate ? formatDate(vehicle.nextRevisionDate) : '—' }}</span><small [class]="maintenanceStatusClass(vehicle.nextRevisionDate)">{{ maintenanceStatus(vehicle.nextRevisionDate) }}</small></td>
+                <td><span>{{ vehicle.insuranceExpiryDate ? formatDate(vehicle.insuranceExpiryDate) : '—' }}</span><small [class]="maintenanceStatusClass(vehicle.insuranceExpiryDate)">{{ maintenanceStatus(vehicle.insuranceExpiryDate) }}</small></td>
+                <td><span>{{ vehicle.technicalInspectionDate ? formatDate(vehicle.technicalInspectionDate) : '—' }}</span><small [class]="maintenanceStatusClass(vehicle.technicalInspectionDate)">{{ maintenanceStatus(vehicle.technicalInspectionDate) }}</small></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="empty-inline" *ngIf="vehicles.length === 0">Aucun véhicule à surveiller pour le moment.</p>
       </section>
 
       <section *ngIf="activeTab === 'reviews'">

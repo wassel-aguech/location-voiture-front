@@ -12,6 +12,12 @@ export interface Reservation {
   clientUserId: number;
   clientName: string;
   clientEmail: string;
+  clientFirstName: string | null;
+  clientLastName: string | null;
+  clientAge: number | null;
+  clientCin: string | null;
+  clientPhone: string | null;
+  driverEmail: string | null;
   agencyId: number;
   agencyName: string;
   vehicleId: number;
@@ -24,6 +30,7 @@ export interface Reservation {
   dailyPrice: number;
   totalPrice: number;
   status: ReservationStatus;
+  cancellationReason: string | null;
   notes: string | null;
   createdAt: string;
   updatedAt: string;
@@ -31,6 +38,12 @@ export interface Reservation {
 
 export interface CreateReservationRequest {
   vehicleId: number;
+  firstName: string;
+  lastName: string;
+  age: number;
+  cin: string;
+  phone: string;
+  driverEmail: string;
   startDate: string;
   endDate: string;
   pickupCity: string;

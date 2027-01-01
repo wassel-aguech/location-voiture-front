@@ -18,7 +18,7 @@ import { UserService } from '../users/user.service';
 import { VEHICLE_STATUS_LABELS, Vehicle } from '../vehicle/vehicle.models';
 import { VehicleService } from '../vehicle/vehicle.service';
 
-type AdminTab = 'users' | 'agencies' | 'reservations' | 'reviews';
+type AdminTab = 'users' | 'agencies' | 'reservations' | 'maintenance' | 'reviews';
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -50,10 +50,8 @@ export class AdminDashboardComponent implements OnInit {
   userSearch = '';
   reservationFilter: ReservationStatus | 'ALL' = 'ALL';
   roleDrafts: Record<number, UserRole> = {};
-  reservationDrafts: Record<number, ReservationStatus> = {};
   savingUserId: number | null = null;
   savingAgencyId: number | null = null;
-  savingReservationId: number | null = null;
   deletingReviewId: number | null = null;
   deletingAgencyReviewId: number | null = null;
 
@@ -132,6 +130,57 @@ export class AdminDashboardComponent implements OnInit {
     return this.reservations.filter(reservation => reservation.status === 'CONFIRMED').length;
   }
 
+  get maintenanceAlertCount(): number {
+    return this.vehicles.reduce((count, vehicle) => count + [
+      vehicle.nextOilChangeDate,
+      vehicle.nextRevisionDate,
+      vehicle.insuranceExpiryDate,
+      vehicle.technicalInspectionDate
+    ].filter(date => {
+      if (!date) {
+        return false;
+      }
+      const due = new Date(`${date}T00:00:00`);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return (due.getTime() - today.getTime()) / 86_400_000 <= 10;
+    }).length, 0);
+  }
+
+  maintenanceStatus(date: string | null): string {
+    if (!date) {
+      return 'Non renseignée';
+    }
+    const due = new Date(`${date}T00:00:00`);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const days = Math.ceil((due.getTime() - today.getTime()) / 86_400_000);
+    if (days < 0) {
+      return `En retard de ${Math.abs(days)} j`;
+    }
+    if (days === 0) {
+      return 'Aujourd’hui';
+    }
+    return days <= 10 ? `Dans ${days} j` : 'Planifiée';
+  }
+
+  maintenanceStatusClass(date: string | null): string {
+    if (!date) {
+      return 'maintenance-status maintenance-status--empty';
+    }
+    const due = new Date(`${date}T00:00:00`);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const days = Math.ceil((due.getTime() - today.getTime()) / 86_400_000);
+    if (days <= 0) {
+      return 'maintenance-status maintenance-status--urgent';
+    }
+    if (days <= 10) {
+      return 'maintenance-status maintenance-status--soon';
+    }
+    return 'maintenance-status maintenance-status--planned';
+  }
+
   get averageRating(): number {
     if (this.reviews.length === 0) {
       return 0;
@@ -181,13 +230,6 @@ export class AdminDashboardComponent implements OnInit {
           drafts[user.id] = user.role;
           return drafts;
         }, {});
-        this.reservationDrafts = data.reservations.reduce<Record<number, ReservationStatus>>(
-          (drafts, reservation) => {
-            drafts[reservation.id] = reservation.status;
-            return drafts;
-          },
-          {}
-        );
         this.loading = false;
       },
       error: error => {
@@ -239,29 +281,6 @@ export class AdminDashboardComponent implements OnInit {
       error: error => {
         this.savingAgencyId = null;
         this.actionError = readErrorMessage(error, 'Impossible de modifier le statut de cette agence.');
-      }
-    });
-  }
-
-  updateReservation(reservation: Reservation): void {
-    const status = this.reservationDrafts[reservation.id];
-    if (!status || status === reservation.status || this.savingReservationId !== null) {
-      return;
-    }
-
-    this.clearAction();
-    this.savingReservationId = reservation.id;
-    this.reservationService.updateStatus(reservation.id, status).subscribe({
-      next: updated => {
-        this.savingReservationId = null;
-        this.reservations = this.reservations.map(item => item.id === updated.id ? updated : item);
-        this.reservationDrafts[reservation.id] = updated.status;
-        this.actionSuccess = `La réservation ${updated.reference} est maintenant ${this.reservationStatusLabel(updated.status).toLowerCase()}.`;
-      },
-      error: error => {
-        this.savingReservationId = null;
-        this.reservationDrafts[reservation.id] = reservation.status;
-        this.actionError = readErrorMessage(error, 'Impossible de modifier le statut de cette réservation.');
       }
     });
   }

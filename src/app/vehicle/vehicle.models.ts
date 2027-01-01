@@ -22,6 +22,10 @@ export interface Vehicle {
   description: string | null;
   imageUrl: string | null;
   status: VehicleStatus;
+  nextOilChangeDate: string | null;
+  nextRevisionDate: string | null;
+  insuranceExpiryDate: string | null;
+  technicalInspectionDate: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -40,6 +44,10 @@ export interface VehicleRequest {
   description: string;
   imageUrl: string;
   status: VehicleStatus;
+  nextOilChangeDate: string | null;
+  nextRevisionDate: string | null;
+  insuranceExpiryDate: string | null;
+  technicalInspectionDate: string | null;
 }
 
 export interface VehicleFilters {
