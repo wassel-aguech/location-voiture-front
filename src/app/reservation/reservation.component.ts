@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { readErrorMessage } from '../core/api.config';
 import { ImageFallbackDirective } from '../core/image-fallback.directive';
+import { ProfileService } from '../profile/profile.service';
 import { CreateReservationRequest, Reservation } from './reservation.models';
 import { ReservationService } from './reservation.service';
 import {
@@ -33,6 +34,12 @@ export class ReservationComponent implements OnInit {
   vehicleId: number | null = null;
   startDate = '';
   endDate = '';
+  firstName = '';
+  lastName = '';
+  age: number | null = null;
+  cin = '';
+  phone = '';
+  driverEmail = '';
   pickupCity = '';
   notes = '';
   errorMessage = '';
@@ -43,6 +50,7 @@ export class ReservationComponent implements OnInit {
     private readonly router: Router,
     private readonly vehicleService: VehicleService,
     private readonly reservationService: ReservationService,
+    private readonly profileService: ProfileService,
     auth: AuthService,
     @Inject(PLATFORM_ID) private readonly platformId: object
   ) {
@@ -54,6 +62,7 @@ export class ReservationComponent implements OnInit {
       return;
     }
 
+    this.prefillDriverFromProfile();
     this.route.queryParamMap.subscribe(params => {
       const rawId = params.get('vehicleId');
       this.vehicleId = rawId ? Number(rawId) : null;
@@ -80,19 +89,22 @@ export class ReservationComponent implements OnInit {
     return this.vehicle ? this.vehicle.dailyPrice * this.days : 0;
   }
 
-  get canSubmit(): boolean {
-    return !!this.vehicle
-      && this.auth.currentUser()?.role === 'CLIENT'
-      && this.days > 0
-      && !this.submitting;
-  }
-
   get isClient(): boolean {
     return this.auth.currentUser()?.role === 'CLIENT';
   }
 
   submitReservation(): void {
-    if (!this.canSubmit || !this.vehicle) {
+    if (this.submitting) {
+      return;
+    }
+
+    const validationMessage = this.validateForm();
+    if (validationMessage) {
+      this.errorMessage = validationMessage;
+      return;
+    }
+    if (!this.vehicle) {
+      this.errorMessage = 'Le véhicule sélectionné ne peut pas être chargé. Retournez à la flotte et réessayez.';
       return;
     }
 
@@ -101,9 +113,15 @@ export class ReservationComponent implements OnInit {
 
     const request: CreateReservationRequest = {
       vehicleId: this.vehicle.id,
+      firstName: this.firstName.trim(),
+      lastName: this.lastName.trim(),
+      age: Number(this.age),
+      cin: this.cin.trim(),
+      phone: this.phone.trim(),
+      driverEmail: this.driverEmail.trim(),
       startDate: this.startDate,
       endDate: this.endDate,
-      pickupCity: this.pickupCity || this.vehicle.city,
+      pickupCity: this.pickupCity.trim() || this.vehicle.city,
       notes: this.notes.trim()
     };
 
@@ -146,6 +164,63 @@ export class ReservationComponent implements OnInit {
   logout(): void {
     this.auth.logout();
     this.router.navigate(['/']);
+  }
+
+  private validateForm(): string {
+    if (!this.isClient) {
+      return 'Connectez-vous avec un compte client pour envoyer une réservation.';
+    }
+    if (!this.startDate || !this.endDate) {
+      return 'Choisissez une date de départ et une date de retour.';
+    }
+    if (this.startDate < this.minDate || this.endDate <= this.startDate) {
+      return 'Vérifiez les dates : le retour doit être après le départ et aucune date ne peut être passée.';
+    }
+    if (this.firstName.trim().length < 2) {
+      return 'Saisissez le prénom du conducteur (au moins 2 caractères).';
+    }
+    if (this.lastName.trim().length < 2) {
+      return 'Saisissez le nom du conducteur (au moins 2 caractères).';
+    }
+    if (this.age === null || !Number.isInteger(Number(this.age)) || this.age < 18 || this.age > 100) {
+      return 'L’âge du conducteur doit être compris entre 18 et 100 ans.';
+    }
+    if (!/^\d{8}$/.test(this.cin.trim())) {
+      return 'Le numéro de CIN doit contenir exactement 8 chiffres.';
+    }
+    if (!/^[0-9+() .-]{6,30}$/.test(this.phone.trim())) {
+      return 'Saisissez un numéro de téléphone valide.';
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.driverEmail.trim())) {
+      return 'Saisissez un email valide pour le conducteur.';
+    }
+    return '';
+  }
+
+  private prefillDriverFromProfile(): void {
+    if (!this.isClient) {
+      return;
+    }
+    this.profileService.me().subscribe({
+      next: profile => {
+        const parts = profile.fullName.trim().split(/\s+/).filter(Boolean);
+        if (!this.firstName && parts.length > 0) {
+          this.firstName = parts[0];
+        }
+        if (!this.lastName && parts.length > 1) {
+          this.lastName = parts.slice(1).join(' ');
+        }
+        if (!this.phone && profile.phone) {
+          this.phone = profile.phone;
+        }
+        if (!this.driverEmail) {
+          this.driverEmail = profile.email;
+        }
+      },
+      error: () => {
+        // Le conducteur peut saisir ses informations manuellement si le profil est indisponible.
+      }
+    });
   }
 
   private loadVehicle(id: number): void {

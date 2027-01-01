@@ -37,6 +37,10 @@ export class ReservationService {
     });
   }
 
+  cancelByAgency(id: number, reason: string): Observable<Reservation> {
+    return this.http.patch<Reservation>(`${this.apiUrl}/${id}/agency-cancel`, { reason });
+  }
+
   cancel(id: number): Observable<Reservation> {
     return this.http.patch<Reservation>(`${this.apiUrl}/${id}/cancel`, {});
   }

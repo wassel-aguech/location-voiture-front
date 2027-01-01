@@ -68,6 +68,7 @@
           </div>
 
           <p class="notes" *ngIf="reservation.notes">{{ reservation.notes }}</p>
+          <p class="cancellation-reason" *ngIf="reservation.status === 'CANCELLED'"><strong>Motif d’annulation</strong>{{ reservation.cancellationReason || 'Cette réservation a été annulée à votre demande.' }}</p>
 
           <div class="reservation-actions">
             <a routerLink="/recherche" class="ghost-link">Réserver à nouveau <span>↗</span></a>

@@ -6,6 +6,7 @@ export type NotificationType =
   | 'RESERVATION_COMPLETED'
   | 'AGENCY_APPROVED'
   | 'AGENCY_SUSPENDED'
+  | 'MAINTENANCE_REMINDER'
   | 'SYSTEM';
 
 export interface AppNotification {

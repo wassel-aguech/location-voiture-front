@@ -2,7 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject, PLATFORM_ID } from '@angular/core';
 
-const API_PREFIX = 'http://localhost:8080/api/';
+const API_PREFIX = 'http://localhost:8090/api/';
 
 export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const platformId = inject(PLATFORM_ID);
