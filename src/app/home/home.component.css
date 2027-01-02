@@ -14,6 +14,7 @@
   font-family: 'DM Sans', sans-serif;
 }
 .page-shell { overflow: hidden; background: #fff; }
+main[id], section[id], footer[id] { scroll-margin-top: 92px; }
 .container { width: min(1200px, calc(100% - 64px)); margin: 0 auto; }
 .site-header { position: sticky; top: 0; z-index: 20; border-bottom: 1px solid var(--line); background: rgba(255,255,255,.96); backdrop-filter: blur(12px); }
 .nav { display: flex; align-items: center; justify-content: space-between; gap: 30px; height: 76px; }

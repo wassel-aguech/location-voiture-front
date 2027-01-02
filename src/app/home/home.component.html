@@ -11,18 +11,18 @@
       </button>
 
       <div class="nav-links" [class.nav-links--open]="mobileMenuOpen">
-        <a href="#flotte" (click)="mobileMenuOpen = false">Notre flotte</a>
-        <a routerLink="/agences" (click)="mobileMenuOpen = false">Agences</a>
-        <a href="#fonctionnalites" (click)="mobileMenuOpen = false">Pourquoi Driveo</a>
-        <a href="#etapes" (click)="mobileMenuOpen = false">Comment ça marche</a>
-        <a href="#contact" (click)="mobileMenuOpen = false">Contact</a>
+        <a href="#flotte" (click)="closeMobileMenu()">Notre flotte</a>
+        <a routerLink="/agences" (click)="closeMobileMenu()">Agences</a>
+        <a href="#fonctionnalites" (click)="closeMobileMenu()">Pourquoi Driveo</a>
+        <a href="#etapes" (click)="closeMobileMenu()">Comment ça marche</a>
+        <a href="#contact" (click)="closeMobileMenu()">Contact</a>
         <div class="mobile-actions" *ngIf="!auth.isAuthenticated()">
-          <a class="text-link" routerLink="/connexion">Se connecter</a>
-          <a class="button button--small button--dark" routerLink="/inscription">Créer un compte</a>
+          <a class="text-link" routerLink="/connexion" (click)="closeMobileMenu()">Se connecter</a>
+          <a class="button button--small button--dark" routerLink="/inscription" (click)="closeMobileMenu()">Créer un compte</a>
         </div>
         <div class="mobile-actions" *ngIf="auth.isAuthenticated()">
           <span class="nav-user">{{ auth.currentUser()?.fullName }}</span>
-          <a *ngIf="dashboardLink() as link" class="text-link" [routerLink]="link" (click)="mobileMenuOpen = false">Mon espace</a>
+          <a *ngIf="dashboardLink() as link" class="text-link" [routerLink]="link" (click)="closeMobileMenu()">Mon espace</a>
           <button class="text-link logout-button" type="button" (click)="logout()">Se déconnecter</button>
         </div>
       </div>
@@ -166,5 +166,5 @@
     <section class="cta-section container" id="inscription"><div class="cta-inner"><div><p class="eyebrow eyebrow--light"><span class="eyebrow-line"></span> Pour les agences</p><h2>Votre flotte mérite<br /><em>d'être découverte.</em></h2><p>Rejoignez le réseau Driveo et donnez à vos véhicules la visibilité qu'ils méritent.</p></div><a class="button button--light" href="#contact">Devenir partenaire <span>↗</span></a><div class="cta-shape" aria-hidden="true"></div></div></section>
   </main>
 
-  <footer class="site-footer" id="contact"><div class="container footer-top"><a class="brand brand--footer" href="#top"><span class="brand-mark"><span></span><span></span></span><span>driveo<span class="brand-dot">.</span></span></a><p>Des routes plus belles<br />commencent ici.</p><div class="footer-links"><div><h4>Découvrir</h4><a href="#flotte">Notre flotte</a><a href="#fonctionnalites">Pourquoi Driveo</a><a href="#etapes">Comment ça marche</a></div><div><h4>Besoin d'aide ?</h4><a href="#contact">Centre d'aide</a><a href="#contact">Nous contacter</a><a href="#contact">Devenir partenaire</a></div></div></div><div class="container footer-bottom"><span>© 2026 Driveo. Tous droits réservés.</span><div><a href="#confidentialite">Confidentialité</a><a href="#conditions">Conditions générales</a></div><span class="made-in">Made for the road <span>✦</span></span></div></footer>
+  <footer class="site-footer" id="contact"><div class="container footer-top"><a class="brand brand--footer" href="#top"><span class="brand-mark"><span></span><span></span></span><span>driveo<span class="brand-dot">.</span></span></a><p>Des routes plus belles<br />commencent ici.</p><div class="footer-links"><div><h4>Découvrir</h4><a href="#flotte">Notre flotte</a><a href="#fonctionnalites">Pourquoi Driveo</a><a href="#etapes">Comment ça marche</a></div><div><h4>Besoin d'aide ?</h4><a href="#contact">Centre d'aide</a><a href="#contact">Nous contacter</a><a href="#contact">Devenir partenaire</a></div></div></div><div class="container footer-bottom"><span>© 2026 Driveo. Tous droits réservés.</span><div><a routerLink="/confidentialite">Confidentialité</a><a routerLink="/conditions">Conditions générales</a></div><span class="made-in">Made for the road <span>✦</span></span></div></footer>
 </div>

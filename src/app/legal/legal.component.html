@@ -1,0 +1,48 @@
+<div class="legal-page">
+  <header class="legal-header">
+    <div class="container header-inner">
+      <a routerLink="/" class="brand" aria-label="Driveo accueil">
+        <span class="brand-mark"><span></span><span></span></span>
+        <span>driveo<span class="brand-dot">.</span></span>
+      </a>
+      <nav class="header-links" aria-label="Navigation secondaire">
+        <a routerLink="/recherche">Toute la flotte</a>
+        <a routerLink="/agences">Agences</a>
+        <ng-container *ngIf="dashboardLink() as link">
+          <a [routerLink]="link">Mon espace</a>
+        </ng-container>
+        <a *ngIf="!auth.isAuthenticated()" routerLink="/connexion">Se connecter</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container legal-content">
+    <a routerLink="/" class="back-link">← Retour à l'accueil</a>
+    <p class="eyebrow"><span></span> {{ content.eyebrow }}</p>
+    <h1>{{ content.title }}</h1>
+    <p class="intro">{{ content.intro }}</p>
+    <p class="updated">Dernière mise à jour : {{ updatedAt }}</p>
+
+    <div class="legal-sections">
+      <section *ngFor="let section of content.sections">
+        <h2>{{ section.heading }}</h2>
+        <p *ngFor="let paragraph of section.body">{{ paragraph }}</p>
+      </section>
+    </div>
+
+    <div class="legal-actions">
+      <a class="button button--dark" routerLink="/">Retour à l'accueil</a>
+      <a class="text-link" routerLink="/agences">Découvrir les agences</a>
+    </div>
+  </main>
+
+  <footer class="legal-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Driveo. Tous droits réservés.</span>
+      <div>
+        <a routerLink="/confidentialite">Confidentialité</a>
+        <a routerLink="/conditions">Conditions générales</a>
+      </div>
+    </div>
+  </footer>
+</div>
