@@ -44,6 +44,7 @@ Toutes les requêtes passent par la gateway. Le jeton JWT est ajouté automatiqu
 | `/agences` | public | Annuaire des agences, notes, flotte et tri par note, prix ou taille de flotte |
 | `/agences/:id` | public | Fiche agence, flotte avec vérification des disponibilités et avis clients |
 | `/connexion`, `/inscription` | public | Authentification |
+| `/confidentialite`, `/conditions` | public | Politique de confidentialité et conditions générales d'utilisation |
 | `/reservation` | authentifié | Tunnel de réservation avec informations du conducteur, dates conservées depuis la recherche ou la fiche véhicule |
 | `/client` | client | Espace client: réservations, favoris, notifications |
 | `/agence` | agence | Espace agence: flotte, indisponibilités planifiées, réservations, notifications et maintenance |

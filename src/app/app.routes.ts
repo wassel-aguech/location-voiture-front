@@ -12,6 +12,7 @@ import { roleGuard } from './auth/role.guard';
 import { ClientDashboardComponent } from './client-dashboard/client-dashboard.component';
 import { AgencyDashboardComponent } from './agency-dashboard/agency-dashboard.component';
 import { AdminDashboardComponent } from './admin/admin-dashboard.component';
+import { LegalComponent } from './legal/legal.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -22,6 +23,8 @@ export const routes: Routes = [
   { path: 'reservation', component: ReservationComponent, canActivate: [authGuard] },
   { path: 'connexion', component: AuthComponent },
   { path: 'inscription', component: AuthComponent },
+  { path: 'confidentialite', component: LegalComponent, data: { kind: 'privacy' } },
+  { path: 'conditions', component: LegalComponent, data: { kind: 'terms' } },
   { path: 'profil', component: ProfileComponent, canActivate: [authGuard] },
   {
     path: 'client',

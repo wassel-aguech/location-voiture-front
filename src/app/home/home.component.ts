@@ -106,6 +106,10 @@ export class HomeComponent implements OnInit {
     this.mobileMenuOpen = !this.mobileMenuOpen;
   }
 
+  closeMobileMenu(): void {
+    this.mobileMenuOpen = false;
+  }
+
   logout(): void {
     this.auth.logout();
     this.mobileMenuOpen = false;
